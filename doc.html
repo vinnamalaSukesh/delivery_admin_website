@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auto Video Speed Test</title>
+    <style>
+        body { font-family: monospace; padding: 20px; background: #f0f0f0; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        video { width: 100%; margin-top: 10px; background: black; }
+        .log { margin-top: 20px; padding: 10px; background: #333; color: #0f0; height: 150px; overflow-y: auto; border-radius: 4px; }
+        .result-box { font-size: 1.2em; font-weight: bold; margin: 15px 0; padding: 10px; text-align: center; border-radius: 4px;}
+        .pass { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .fail { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .running { background-color: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Auto Video Start Speed</h2>
+    
+    <div id="result" class="result-box running">Test Running...</div>
+    
+    <!-- Muted is REQUIRED for autoplay to work in Chrome/Safari without user interaction -->
+    <video id="testVideo" playsinline muted></video>
+
+    <div class="log" id="logBox"></div>
+</div>
+
+<script>
+    const videoUrl = "https://cdn.galleri5.app/posts/ldzsx43uXri6A2dStHtc77YdxeQkxY8WXLe9b6e/ijE3GOX7bfHkEENv/2Dg3PGl/1769668569_26eed3f6-bd25-4c49-8a6a-d961c68ba3ac.mp4";
+    const video = document.getElementById('testVideo');
+    const logBox = document.getElementById('logBox');
+    const resultDiv = document.getElementById('result');
+    let startTime = 0;
+
+    function log(msg) {
+        const div = document.createElement('div');
+        div.textContent = `> ${msg}`;
+        logBox.appendChild(div);
+        logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    function runTest() {
+        // 1. Generate unique URL to bypass browser cache (Force fresh download)
+        const uniqueUrl = videoUrl + "?cache_buster=" + new Date().getTime();
+        
+        log("1. Setting Video Source...");
+        
+        // 2. Start Timer
+        startTime = performance.now();
+        
+        // 3. Set source and force play
+        video.src = uniqueUrl;
+        video.play().catch(e => {
+            log("Autoplay error: " + e.message);
+            resultDiv.textContent = "Autoplay Blocked (Check browser settings)";
+            resultDiv.className = "result-box fail";
+        });
+    }
+
+    // Event: 'playing' fires when the video actually starts moving
+    video.addEventListener('playing', () => {
+        const endTime = performance.now();
+        const duration = (endTime - startTime).toFixed(2); // Calculate difference
+        
+        log(`2. Video started playing!`);
+        log(`Total Time: ${duration} ms`);
+        
+        if (duration <= 500) {
+            resultDiv.innerHTML = `PASSED ✅<br>${duration} ms`;
+            resultDiv.className = 'result-box pass';
+        } else {
+            resultDiv.innerHTML = `SLOW ⚠️<br>${duration} ms`;
+            resultDiv.className = 'result-box fail';
+        }
+    });
+
+    video.addEventListener('waiting', () => {
+        log("Buffering/Waiting for data...");
+    });
+
+    // Start immediately when script loads
+    runTest();
+
+</script>
+
+</body>
+</html>

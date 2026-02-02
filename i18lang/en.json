@@ -1,0 +1,11 @@
+{
+  "common": {
+    "welcome": "Welcome",
+    "login": "Login",
+    "dashboard": "Dashboard"
+  },
+  "admin": {
+    "sales": "Total Sales",
+    "orders": "Orders"
+  }
+}
