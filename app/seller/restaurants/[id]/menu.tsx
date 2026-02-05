@@ -58,8 +58,6 @@ interface FilterState {
     in_stock: boolean;
     selected_categories: string[];
     spice_level: string;
-    min_price: number;
-    max_price: number;
 }
 
 function MenuFilters({ filters, setFilters }: { filters: FilterState, setFilters: React.Dispatch<React.SetStateAction<FilterState>> }) {
@@ -120,7 +118,7 @@ function MenuFilters({ filters, setFilters }: { filters: FilterState, setFilters
             </button>
 
             <button 
-                onClick={() => setFilters({ search: "", is_veg: false, is_contains_egg: false, in_stock: false, selected_categories: [], spice_level: 'none', min_price: 0, max_price: 2000 })}
+                onClick={() => setFilters({ search: "", is_veg: false, is_contains_egg: false, in_stock: false, selected_categories: [], spice_level: 'none' })}
                 className="p-2.5 text-slate-500 hover:text-white transition-colors"
             >
                 <X size={18} />
@@ -129,14 +127,6 @@ function MenuFilters({ filters, setFilters }: { filters: FilterState, setFilters
 
             {isFilterVisible && (
             <div className="p-6 bg-slate-900/50 border border-slate-800 rounded-2xl grid grid-cols-1 md:grid-cols-3 gap-6 animate-in fade-in slide-in-from-top-2">
-                <div>
-                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block mb-2">Price Range (₹{filters.min_price} - ₹{filters.max_price})</label>
-                <input 
-                    type="range" min="0" max="2000" step="50"
-                    className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-teal-500"
-                    onChange={(e) => setFilters({...filters, max_price: parseInt(e.target.value)})}
-                />
-                </div>
                 <div>
                 <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest block mb-2">Spice Intensity</label>
                 <select 
@@ -171,7 +161,7 @@ const MenuCard = ({ item }: { item: any }) => {
 
     return (
         <div className={`
-            group flex flex-col w-80 bg-white dark:bg-slate-800 
+            group flex flex-col w-75 bg-white dark:bg-slate-800 
             border border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden 
             hover:shadow-lg transition-all duration-300
             ${!item.is_available ? 'opacity-60 grayscale' : ''}
@@ -244,7 +234,7 @@ const MenuCard = ({ item }: { item: any }) => {
     )
 }
 
-function Menu({store_id}: { store_id: string }) {
+function Menu({restaurant_id}: { restaurant_id: string }) {
     const [openMenuDialog, setOpenMenuDialog] = useState(false)
 
     const [filters, setFilters] = useState<FilterState>({
@@ -253,15 +243,13 @@ function Menu({store_id}: { store_id: string }) {
         is_contains_egg: false,
         in_stock: false,
         selected_categories: [],
-        spice_level: 'none',
-        min_price: 0,
-        max_price: 2000,
+        spice_level: 'none'
     });
     
     const { data: menu, isLoading, isError } = useQuery({
-        queryKey: ['store-menu', store_id],
+        queryKey: ['restaurant-menu', restaurant_id, filters],
         queryFn: async () => {
-            const res = await api.post(`/restaurant/menu/${store_id}`, {payload: filters});
+            const res = await api.post(`/food/restaurant/menu/${restaurant_id}`, filters);
             return res.data;
         }
     })
@@ -303,7 +291,7 @@ function Menu({store_id}: { store_id: string }) {
                     <p>No menu items available at this time.</p>
                 </div>
             )}
-            {openMenuDialog && <ProductDialog store_id={store_id} onClose={() => setOpenMenuDialog(false)} />}
+            {openMenuDialog && <ProductDialog restaurant_id={restaurant_id} onClose={() => setOpenMenuDialog(false)} />}
         </div>
     )
 }

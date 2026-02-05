@@ -46,13 +46,11 @@ export default function SuperAdminLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex h-screen bg-slate-50 dark:bg-slate-950">
-      <Sidebar sidebarGroups={adminSidebarGroups} />
-
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <Header />
-
-        <main className="flex-1 overflow-y-auto p-4 md:p-8 bg-slate-50 dark:bg-slate-950">
+    <div className="flex flex-col min-h-screen bg-slate-50 dark:bg-slate-950">
+      <Header />
+      <div className="flex-1 flex overflow-hidden">
+        <Sidebar sidebarGroups={adminSidebarGroups} />
+        <main className="flex-1 ml-15 overflow-y-auto p-4 md:p-8 bg-slate-50 dark:bg-slate-950">
           {children}
         </main>
       </div>

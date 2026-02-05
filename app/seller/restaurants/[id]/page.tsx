@@ -62,7 +62,7 @@ function RestaurantDetailPage() {
   const { data: restaurant, isLoading, isError } = useQuery<RestaurantDetail>({
     queryKey: ['adminRestaurant', id],
     queryFn: async () => {
-      const res = await api(`/restaurant/${id}`)
+      const res = await api(`/food/restaurant/${id}`)
       if(res.status === 200) {
         return res.data
       }
@@ -101,21 +101,9 @@ function RestaurantDetailPage() {
       }
   };
 
-  const updateStatusMutation = useMutation({
-    mutationFn: async (newStatus: string) => {
-      const res = await api.put(`/restaurant/${restaurant?.store_id}/status`, { status: newStatus });
-      if(res.status === 200) {
-        queryClient.invalidateQueries({ queryKey: ['adminRestaurant', id] });
-        return res.data;
-      } else {
-        throw new Error('Failed to update status');
-      }
-    }
-  });
-
   const updateOpenStatusMutation = useMutation({
     mutationFn: async (isOpen: boolean) => {
-      const res = await api.put(`/restaurant/${restaurant?.store_id}/toggle-open`, { is_open: isOpen });
+      const res = await api.put(`/food/restaurant/${restaurant?.restaurant_id}/toggle-open`, { is_open: isOpen });
       if(res.status === 200) {
         queryClient.invalidateQueries({ queryKey: ['adminRestaurant', id] });
         return res.data;
@@ -130,12 +118,6 @@ function RestaurantDetailPage() {
       updateOpenStatusMutation.mutate(is_open);
     }
   }, [is_open]);
-
-  useEffect(() => {
-    if (restaurant?.status && role === 'admin') {
-      updateStatusMutation.mutate(restaurant.status);
-    }
-  }, [restaurant?.status]);
 
   if (isLoading) {
     return (
@@ -370,7 +352,7 @@ function RestaurantDetailPage() {
           </div>
         </div>
 
-        {tab === 'menu' && <MenuSection store_id={restaurant.store_id}/>}
+        {tab === 'menu' && <MenuSection restaurant_id={restaurant.restaurant_id}/>}
         
         {tab === 'gallery' &&
         <div className="mt-6 mb-12 bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 p-6">

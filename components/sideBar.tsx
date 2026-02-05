@@ -31,7 +31,7 @@ export function Sidebar({ sidebarGroups, role = "Admin" }: {
   };
   const path = usePathname()
   return (
-    <div className="hidden md:block h-screen sticky top-0 left-0 z-50 flex-shrink-0 group w-15 hover:w-64 transition-all duration-300 ease-in-out border-r border-slate-800">
+    <div className="hidden md:block h-screen fixed top-0 left-0 z-50 flex-shrink-0 group w-15 hover:w-64 transition-all duration-300 ease-in-out border-r border-slate-800">
       <aside className="h-full w-full bg-slate-900 text-white flex flex-col overflow-x-hidden">
         
         {/* Logo Section */}

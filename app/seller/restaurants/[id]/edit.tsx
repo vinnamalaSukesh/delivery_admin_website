@@ -91,7 +91,7 @@ function Page({restaurant, setEdit}: {restaurant: RestaurantDetail, setEdit: Rea
   const queryClient = useQueryClient();
   const updateMutation = useMutation({
     mutationFn: async (payload: RestaurantForm) => {
-      const response = await api.put(`/restaurant/${restaurant.store_id}`, payload);
+      const response = await api.put(`/food/restaurant/${restaurant.restaurant_id}`, payload);
       return response
     },
     onSuccess: () => {
@@ -208,7 +208,7 @@ function Page({restaurant, setEdit}: {restaurant: RestaurantDetail, setEdit: Rea
             disabled={isSubmitting}
             className="flex items-center px-8 py-3 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-bold shadow-lg shadow-brand-200 dark:shadow-none transition-all transform hover:-translate-y-0.5 disabled:bg-gray-400"
           >
-            {isSubmitting ? "Processing..." : "Submit Registration"}
+            {isSubmitting ? "Processing..." : "Confirm & Update"}
             {!isSubmitting && <Check className="ml-2 h-5 w-5" />}
           </button>
         ) : (

@@ -1,6 +1,7 @@
 'use client'
 
 import api from "@/components/request"
+import ImageCarousel from "@/components/ui/carousel";
 import { Restaurant } from "@/types/restaurant";
 import { useQuery } from "@tanstack/react-query"
 import { Clock, Leaf, MapPin, MoreHorizontal, Phone, Star, UtensilsCrossed } from "lucide-react";
@@ -24,20 +25,18 @@ const RestaurantCard = ({ restaurant }: { restaurant: Restaurant }) => {
   return (
     <div className="group relative w-80 flex flex-col bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden">
       
-      <div className="h-24 bg-cover bg-center relative" style={{ backgroundImage: `url(${restaurant.cover_image})` }}>
-        <div className="absolute top-3 right-3 flex gap-2">
-          {/* Status Badge */}
+      <ImageCarousel images={restaurant.images} className="h-24 w-full">
+        <div className="absolute top-3 right-3 flex gap-2 pointer-events-auto">
           <span className={`px-2.5 py-0.5 bg-gray-800 text-xs font-semibold rounded-full border uppercase tracking-wide ${getStatusColor(restaurant.status)}`}>
             {restaurant.status}
           </span>
         </div>
-
         {restaurant.is_pure_veg && (
           <div className="absolute top-3 left-3 bg-white dark:bg-gray-900 p-1.5 rounded-full shadow-sm" title="Pure Veg">
             <Leaf size={16} className="text-green-600 fill-green-100" />
           </div>
         )}
-      </div>
+      </ImageCarousel>
 
       {/* --- Card Body --- */}
       <div className="p-5 flex-1 flex flex-col">
@@ -105,7 +104,7 @@ const RestaurantCard = ({ restaurant }: { restaurant: Restaurant }) => {
         <div className="flex items-center gap-3">
             {/* Commission display for Admins */}
             <span className="text-gray-500 dark:text-gray-400 font-mono text-xs">
-              {restaurant.commision_rate}% Comm.
+              {restaurant.commission_rate}% Comm.
             </span>
             
             <button className="p-2 hover:bg-white dark:hover:bg-gray-700 rounded-full text-gray-500 dark:text-gray-400 transition-colors shadow-sm border border-transparent hover:border-gray-200 dark:hover:border-gray-600">
@@ -121,7 +120,7 @@ function Page() {
   const { data: restaurants } = useQuery({
       queryKey: ['sellerRestaurants'],
       queryFn: async () => {
-          const res = await api.post('/restaurant/restaurants', {})
+          const res = await api.post('/food/restaurants/seller', {})
           return res.data
       },
       staleTime: 1000 * 60 * 5

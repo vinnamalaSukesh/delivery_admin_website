@@ -21,7 +21,7 @@ export function CategorySelect({ category, setCategory, categories }: { category
 
   const categoryMutation = useMutation({
     mutationFn: async () => {
-        return await api.post('/restaurant/menu-categories/add', { name: newCategory }); 
+        return await api.post('/food/menu_categories/add', { name: newCategory }); 
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['menuCategories'] });
@@ -185,19 +185,62 @@ interface MenuFormDetails {
     }>;
 }
 
-export default function ProductDialog({ onClose, store_id }: { onClose?: () => void, store_id: string }) {
+export default function ProductDialog({ onClose, restaurant_id }: { onClose?: () => void, restaurant_id: string }) {
     const [imagesUploading, setImagesUploading] = useState(false);
     const [formDetails, setFormDetails] = useState<MenuFormDetails>({
-        name: '',
-        description: '',
-        category: '',
-        is_veg: false,
+        name: 'Alu Dum',
+        description: 'Baby potatoes simmered in a rich, spicy, and tangy yogurt-based onion-tomato gravy, garnished with fresh ginger and coriander.',
+        category: 'Main Course',
+        is_veg: true,
         is_contains_egg: false,
-        spice_level: 'medium', 
-        images: [], 
+        spice_level: 'medium',
+        images: [], // Left empty as requested
         is_available: true,
         tax_rate: 5.0,
-        variants: []
+        variants: [
+            {
+                name: 'Full Plate',
+                price: 240,
+                discount_price: 210,
+                calories: 380,
+                preparation_time: 20,
+                in_stock: true,
+                addon_groups: [
+                    {
+                        name: 'Add Breads',
+                        min: 0,
+                        max: 5,
+                        addons: [
+                            {
+                                name: 'Butter Naan',
+                                price: 45,
+                                is_veg: true,
+                                is_contains_egg: false
+                            },
+                            {
+                                name: 'Tandoori Roti',
+                                price: 25,
+                                is_veg: true,
+                                is_contains_egg: false
+                            }
+                        ]
+                    },
+                    {
+                        name: 'Extra Toppings',
+                        min: 0,
+                        max: 1,
+                        addons: [
+                            {
+                                name: 'Extra Butter',
+                                price: 20,
+                                is_veg: true,
+                                is_contains_egg: false
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
     });
 
     const uploadFile = async (file: File, setIsFileUploading: React.Dispatch<React.SetStateAction<boolean>>, type: string) => {
@@ -226,7 +269,7 @@ export default function ProductDialog({ onClose, store_id }: { onClose?: () => v
 
     const addMenuMutation = useMutation({
         mutationFn: async (payload: any) => {
-            const res = await api.post(`/restaurant/menu/${store_id}`, payload)
+            const res = await api.post(`/food/menu/${restaurant_id}/add`, payload)
             if (res.status !== 200) {
                 return res.data;
             }
@@ -241,9 +284,9 @@ export default function ProductDialog({ onClose, store_id }: { onClose?: () => v
     });
 
     const categories = useQuery({
-        queryKey: ['menu-categories', store_id],
+        queryKey: ['menuCategories'],
         queryFn: async () => {
-            const res = await api.get('/restaurant/menu_categories/');
+            const res = await api.get('/food/menu_categories/');
             if (res.status === 200) {
                 return res.data;
             }

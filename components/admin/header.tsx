@@ -6,7 +6,7 @@ import { useTheme } from 'next-themes';
 function Header() {
     const {theme, setTheme} = useTheme();
   return (
-    <header className="h-16 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-8 shadow-sm z-10">
+    <header className="h-16 ml-15 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-8 shadow-sm z-10">
         <h2 className="text-xl font-bold text-slate-800 dark:text-white">
         Platform Overview
         </h2>

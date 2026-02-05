@@ -19,7 +19,7 @@ function Page() {
     queryKey: ['admins'],
     queryFn: async () => {
       const response = await api.get('/admin/admins')
-      return response as unknown as AdminUser[]
+      return response.data
     },
   })
 
@@ -43,7 +43,7 @@ function Page() {
     e.preventDefault()
     addAdminMutation.mutate(formData)
   }
-  console.log(admins)
+  
   return (
     <div className="min-h-screen p-6 bg-brand-50 dark:bg-brand-950/20 text-brand-900 dark:text-brand-50">
       
@@ -72,7 +72,7 @@ function Page() {
         </div>
       ) : (
         <div className="flex flex-wrap items-start justify-start gap-6">
-          {admins?.map((admin, idx) => (
+          {admins && admins?.map((admin: AdminUser, idx: number) => (
             <div key={idx} className="group p-5 bg-white dark:bg-brand-900/40 border border-brand-100 dark:border-brand-800 rounded-2xl shadow-sm hover:shadow-md transition-all">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 bg-brand-100 dark:bg-brand-800 rounded-full flex items-center justify-center text-brand-600 dark:text-brand-300">

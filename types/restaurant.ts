@@ -65,7 +65,6 @@ export interface RestaurantForm {
 
 export interface Restaurant {
   restaurant_id: string;
-  store_id: string;
   name: string;
   description: string;
   contact_no: string;
@@ -74,14 +73,13 @@ export interface Restaurant {
   region_id: string;
   allow_table_booking: boolean;
   allow_take_away: boolean;
-  commision_rate: number;
+  commission_rate: number;
   is_open: boolean;
   status: 'pending' | 'approved' | 'rejected';
   rating: number;
   review_count: number;
-  cover_image: string;
+  images: string[];
 }
-
 export interface RestaurantDetail {
     restaurant_id: string
     store_id: string

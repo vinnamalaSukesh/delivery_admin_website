@@ -49,7 +49,7 @@ function RestaurantDetailPage() {
   const { data: restaurant, isLoading, isError } = useQuery<RestaurantDetail>({
     queryKey: ['adminRestaurant', id],
     queryFn: async () => {
-      const res = await api(`/restaurant/${id}`)
+      const res = await api(`/food/restaurant/${id}`)
       if(res.status === 200) {
         return res.data
       }
@@ -89,7 +89,7 @@ function RestaurantDetailPage() {
 
   const updateStatusMutation = useMutation({
     mutationFn: async (newStatus: string) => {
-      const res = await api.put(`/restaurant/${restaurant?.store_id}/status`, { status: newStatus });
+      const res = await api.put(`/food/${restaurant?.restaurant_id}/status`, { status: newStatus });
       if(res.status === 200) {
         queryClient.invalidateQueries({ queryKey: ['adminRestaurant', id] });
         return res.data;

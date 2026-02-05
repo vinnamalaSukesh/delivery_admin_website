@@ -12,9 +12,8 @@ const Tables = dynamic(() => import('@/components/restaurantForm/tables'));
 import { Check, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { RestaurantForm } from '@/types/restaurant';
 import api from '@/components/request';
-
+import TRestaurantForm, {RestaurantForm} from '@/forms/restaurant';
 const STEPS = [ 'Authentication' ,'Basic Info', 'Location & Hours', 'Additional Details', 'Gallery', 'Payments', 'Tables for Booking' ];
 
 function Page() {
@@ -24,7 +23,7 @@ function Page() {
   const router = useRouter();
   
   const [authForm, setAuthForm] = useState({ user_id: '', phone: '8688246389', name: '', email: '', password: '' }) 
-  const [formDetails, setFormDetails] = useState<RestaurantForm>({
+  const [formDetails, setFormDetails] = useState<TRestaurantForm>({
     name: "Green Leaf Pure Veg",
     description: "Authentic South Indian breakfast and traditional lunch thalis. Experience the taste of home.",
     cuisine_types: ["South Indian", "Pure Vegetarian", "Breakfast"],
@@ -129,7 +128,7 @@ function Page() {
 
   const registerMutation = useMutation({
     mutationFn: async (payload: RestaurantForm) => {
-      const response = await api.post('/restaurant/register', payload);
+      const response = await api.post('/food/restaurant/register', payload);
       return response
     },
     onSuccess: () => {
