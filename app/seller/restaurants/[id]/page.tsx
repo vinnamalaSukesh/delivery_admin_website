@@ -69,7 +69,7 @@ function RestaurantDetailPage() {
       return null;
     }
   });
-  const [is_open, setIsOpen] = useState<boolean | null>(restaurant?.is_open ?? null);
+  const [isOpen, setIsOpen] = useState<boolean | null>(restaurant?.is_open ?? null);
 
   const getStatusStyle = (status: string) => {
     switch (status?.toLowerCase()) {
@@ -113,11 +113,11 @@ function RestaurantDetailPage() {
     }
   });
 
-  useEffect(() => {
-    if (is_open !== null) {
-      updateOpenStatusMutation.mutate(is_open);
-    }
-  }, [is_open]);
+  // useEffect(() => {
+  //   if (is_open !== null) {
+  //     updateOpenStatusMutation.mutate(is_open);
+  //   }
+  // }, [is_open]);
 
   if (isLoading) {
     return (
@@ -195,7 +195,7 @@ function RestaurantDetailPage() {
               {role === 'seller' && (
                 <div className="flex items-center p-1 rounded-full bg-white/10 border border-white/20">
                     <Switch checked={restaurant?.is_open || false}
-                        onCheckedChange={(checked) => { setIsOpen(checked); }}
+                        onCheckedChange={(checked) => { setIsOpen(checked); updateOpenStatusMutation.mutate(checked); }}
                     />
                     <span className="ml-3 text-sm font-medium text-brand-700 dark:text-brand-300">Restaurant Open</span>
                 </div>)}

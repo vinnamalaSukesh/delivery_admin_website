@@ -13,7 +13,7 @@ import { Check, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import api from '@/components/request';
-import TRestaurantForm, {RestaurantForm} from '@/forms/restaurant';
+import {RestaurantForm, TRestaurantForm} from '@/forms/restaurant';
 const STEPS = [ 'Authentication' ,'Basic Info', 'Location & Hours', 'Additional Details', 'Gallery', 'Payments', 'Tables for Booking' ];
 
 function Page() {
@@ -37,7 +37,7 @@ function Page() {
     pincode: "500033",
     landmark: "Opposite Jubilee Hills Checkpost",
     google_maps_link: "https://maps.app.goo.gl/JHExample456",
-    location_coordinates: [17.4265, 78.4123], 
+    location_coordinates: [78.4123, 17.4265], // [longitude, latitude]
     region_id: '',
 
     opening_time: "07:00",
@@ -127,7 +127,7 @@ function Page() {
   };
 
   const registerMutation = useMutation({
-    mutationFn: async (payload: RestaurantForm) => {
+    mutationFn: async (payload: TRestaurantForm) => {
       const response = await api.post('/food/restaurant/register', payload);
       return response
     },
@@ -188,7 +188,7 @@ function Page() {
       :tab === 2 ? <Location formDetails={formDetails} setFormDetails={setFormDetails} /> 
       :tab === 3 ? <AdditionalDetails formDetails={formDetails} setFormDetails={setFormDetails} /> 
       :tab === 4 ? <Gallery formDetails={formDetails} setFormDetails={setFormDetails} />
-      :tab == 5 ? <BankDetails formDetails={formDetails} setFormDetails={setFormDetails} /> 
+      :tab === 5 ? <BankDetails formDetails={formDetails} setFormDetails={setFormDetails} /> 
       :tab === 6 ? <Tables formDetails={formDetails} setFormDetails={setFormDetails} />
       : null}
 

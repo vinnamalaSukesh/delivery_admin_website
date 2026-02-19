@@ -110,16 +110,16 @@ function Location({ formDetails, setFormDetails }: { formDetails: any; setFormDe
                     <FormInput
                         label="Latitude"
                         type="number"
-                        value={formDetails.location_coordinates ? formDetails.location_coordinates[0] : ''}
+                        value={formDetails.location_coordinates ? formDetails.location_coordinates[1] : ''}
                         placeholder="e.g. 17.3850"
-                        onChange={(e) => handleChange("location_coordinates", [parseFloat(e.target.value), formDetails.location_coordinates ? formDetails.location_coordinates[1] : 0])}
+                        onChange={(e) => handleChange("location_coordinates", [formDetails.location_coordinates ? formDetails.location_coordinates[0] : 0, parseFloat(e.target.value)])}
                     />
                     <FormInput
                         label="Longitude"
                         type="number"
-                        value={formDetails.location_coordinates ? formDetails.location_coordinates[1] : ''}
+                        value={formDetails.location_coordinates ? formDetails.location_coordinates[0] : ''}
                         placeholder="e.g. 78.4867"
-                        onChange={(e) => handleChange("location_coordinates", [formDetails.location_coordinates ? formDetails.location_coordinates[0] : 0, parseFloat(e.target.value)])}
+                        onChange={(e) => handleChange("location_coordinates", [parseFloat(e.target.value), formDetails.location_coordinates ? formDetails.location_coordinates[1] : 0])}
                     />
                 </div>
             </div>

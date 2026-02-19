@@ -65,7 +65,7 @@ function MenuFilters({ filters, setFilters }: { filters: FilterState, setFilters
     const {data: categories} = useQuery<Categories[]>({
         queryKey: ['menu-categories'],
         queryFn: async () => {
-            const res = await api.get('/restaurant/menu_categories/');
+            const res = await api.get('/food/menu_categories/');
             if (res.status === 200) {
                 return res.data
             }
@@ -249,7 +249,7 @@ function Menu({restaurant_id}: { restaurant_id: string }) {
     const { data: menu, isLoading, isError } = useQuery({
         queryKey: ['restaurant-menu', restaurant_id, filters],
         queryFn: async () => {
-            const res = await api.post(`/food/restaurant/menu/${restaurant_id}`, filters);
+            const res = await api.post(`/food/menu/${restaurant_id}`, filters);
             return res.data;
         }
     })

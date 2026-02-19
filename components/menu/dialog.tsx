@@ -188,26 +188,26 @@ interface MenuFormDetails {
 export default function ProductDialog({ onClose, restaurant_id }: { onClose?: () => void, restaurant_id: string }) {
     const [imagesUploading, setImagesUploading] = useState(false);
     const [formDetails, setFormDetails] = useState<MenuFormDetails>({
-        name: 'Alu Dum',
-        description: 'Baby potatoes simmered in a rich, spicy, and tangy yogurt-based onion-tomato gravy, garnished with fresh ginger and coriander.',
+        name: 'Veg Jhalfreji',
+        description: 'A vibrant, semi-dry curry featuring stir-fried mixed vegetables, bell peppers, and paneer chunks tossed in a spicy, tangy tomato-based sauce.',
         category: 'Main Course',
         is_veg: true,
         is_contains_egg: false,
-        spice_level: 'medium',
-        images: [], // Left empty as requested
+        spice_level: 'hot', 
+        images: ["https://res.cloudinary.com/dgejnvhf2/image/upload/v1769318496/veg_jhalfreji_vziwvt.jpg"],
         is_available: true,
         tax_rate: 5.0,
         variants: [
             {
                 name: 'Full Plate',
-                price: 240,
-                discount_price: 210,
-                calories: 380,
+                price: 280,
+                discount_price: 250,
+                calories: 320,
                 preparation_time: 20,
                 in_stock: true,
                 addon_groups: [
                     {
-                        name: 'Add Breads',
+                        name: 'Breads & Rice',
                         min: 0,
                         max: 5,
                         addons: [
@@ -218,20 +218,32 @@ export default function ProductDialog({ onClose, restaurant_id }: { onClose?: ()
                                 is_contains_egg: false
                             },
                             {
-                                name: 'Tandoori Roti',
-                                price: 25,
+                                name: 'Garlic Naan',
+                                price: 55,
+                                is_veg: true,
+                                is_contains_egg: false
+                            },
+                            {
+                                name: 'Jeera Rice',
+                                price: 140,
                                 is_veg: true,
                                 is_contains_egg: false
                             }
                         ]
                     },
                     {
-                        name: 'Extra Toppings',
+                        name: 'Accompaniments',
                         min: 0,
-                        max: 1,
+                        max: 2,
                         addons: [
                             {
-                                name: 'Extra Butter',
+                                name: 'Roasted Papad',
+                                price: 15,
+                                is_veg: true,
+                                is_contains_egg: false
+                            },
+                            {
+                                name: 'Onion Salad',
                                 price: 20,
                                 is_veg: true,
                                 is_contains_egg: false
@@ -260,6 +272,7 @@ export default function ProductDialog({ onClose, restaurant_id }: { onClose?: ()
         throw new Error("File upload failed");
         }
     };
+    const queryClient = useQueryClient();
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
         const { name, value, type } = e.target;
@@ -277,6 +290,7 @@ export default function ProductDialog({ onClose, restaurant_id }: { onClose?: ()
         onSuccess: () => {
             toast.success("Menu item added successfully!");
             onClose && onClose();
+            queryClient.invalidateQueries({ queryKey: ['restaurant-menu', restaurant_id] });
         },
         onError: (err) => {
             console.error("Error adding menu item:", err);
@@ -292,6 +306,7 @@ export default function ProductDialog({ onClose, restaurant_id }: { onClose?: ()
             }
         }
     })
+    console.log(formDetails.category)
 
     const handleSubmit = () => {
         const paylaod = { ...formDetails}
@@ -342,7 +357,7 @@ export default function ProductDialog({ onClose, restaurant_id }: { onClose?: ()
                             <div className="col-span-1">
                                 <CategorySelect 
                                     category={formDetails.category} 
-                                    setCategory={(cat: string) => setFormDetails(p => ({...p, category: cat}))} 
+                                    setCategory={(cat_id: string) => setFormDetails(p => ({...p, category: cat_id}))} 
                                     categories={categories.data} 
                                 />
                             </div>
@@ -376,9 +391,9 @@ export default function ProductDialog({ onClose, restaurant_id }: { onClose?: ()
                                         className="bg-white dark:bg-slate-700 border border-gray-300 dark:border-gray-600 text-sm rounded-lg p-2 outline-none"
                                     >
                                         <option value="none">None</option>
-                                        <option value="low">Low</option>
+                                        <option value="mild">Mild</option>
                                         <option value="medium">Medium</option>
-                                        <option value="high">High</option>
+                                        <option value="hot">Hot</option>
                                     </select>
                                 </div>
                             </div>
