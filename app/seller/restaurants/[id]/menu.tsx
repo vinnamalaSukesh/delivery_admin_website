@@ -1,12 +1,13 @@
 'use client'
 
 import api from "@/components/request"
-import { useQuery } from "@tanstack/react-query"
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faLeaf, faEgg, faFire, faImage, faBan } from "@fortawesome/free-solid-svg-icons"
 import { useState } from "react"
 import ProductDialog from "@/components/menu/dialog"
-import { ChevronDown, Filter, X, Search } from "lucide-react"
+import { ChevronDown, Filter, X, Search, Edit, Trash, Trash2 } from "lucide-react"
+import { Switch } from "@/components/ui/switch"
 
 const SpiceIndicator = ({ level }: { level: string }) => {
     if (!level || level === 'NONE') return null;
@@ -157,22 +158,50 @@ function MenuFilters({ filters, setFilters }: { filters: FilterState, setFilters
 }
 
 const MenuCard = ({ item }: { item: any }) => {
+    const queryClient = useQueryClient();
     const mainImage = item.images && item.images.length > 0 ? item.images[0] : null;
+    const [openMenuDialog, setOpenMenuDialog] = useState(false)
+    const [showDeleteModal, setShowDeleteModal] = useState(false)
+
+    const prices = item.variants?.map((v: any) => v.price) || [];
+    const minPrice = prices.length > 0 ? Math.min(...prices) : 0;
+    const maxPrice = prices.length > 0 ? Math.max(...prices) : 0;
+
+    const toggleAvailability = useMutation({
+        mutationFn: async (checked: boolean) => {
+            const payload = { ...item, is_available: checked };
+            if (payload.category && typeof payload.category === 'object') {
+                payload.category = payload.category._id || payload.category.id;
+            }
+            const res = await api.put(`/food/menu/${item._id}`, payload);
+            return res.data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['restaurant-menu'] });
+        }
+    });
+
+    const deleteMenuItem = useMutation({
+        mutationFn: async () => {
+            const res = await api.delete(`/food/menu/${item._id}`);
+            return res.data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['restaurant-menu'] });
+            setShowDeleteModal(false);
+        }
+    });
+
+    const handleDelete = () => {
+        setShowDeleteModal(true);
+    }
 
     return (
-        <div className={`
-            group flex flex-col w-75 bg-white dark:bg-slate-800 
-            border border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden 
-            hover:shadow-lg transition-all duration-300
-            ${!item.is_available ? 'opacity-60 grayscale' : ''}
-        `}>
+        <div className={`group flex flex-col w-75 bg-white dark:bg-slate-800 border border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden hover:shadow-lg transition-all duration-300 ${!item.is_available ? 'opacity-60 grayscale' : ''}`}>
             <div className="relative w-full h-40 flex-shrink-0 bg-gray-100 dark:bg-slate-700">
                 {mainImage ? (
-                    <img 
-                        src={mainImage} 
-                        alt={item.name} 
-                        className="w-full h-full object-cover"
-                    />
+                    <img src={mainImage} alt={item.name} className="w-full h-full object-cover"
+/>
                 ) : (
                     <div className="w-full h-full flex items-center justify-center text-gray-400">
                         <FontAwesomeIcon icon={faImage} className="w-8 h-8" />
@@ -186,19 +215,39 @@ const MenuCard = ({ item }: { item: any }) => {
                         </span>
                     </div>
                 )}
+                <div className="absolute top-2 right-2 flex gap-2 opacity-0 group-hover:opacity-100 transition-all duration-200">
+                    <button 
+                        onClick={() => setOpenMenuDialog(true)}
+                        className="p-2 bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm hover:bg-brand-600 hover:text-white text-gray-700 dark:text-gray-200 rounded-lg shadow-sm transition-all"
+                        title="Edit"
+                    >
+                        <Edit size={16} />
+                    </button>
+                    <button 
+                        className="p-2 bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm hover:bg-red-600 hover:text-white text-red-500 rounded-lg shadow-sm transition-all"
+                        title="Delete" onClick={handleDelete}
+                    >
+                        <Trash2 size={16} />
+                    </button>
+                </div>
             </div>
 
-            {/* Content Section */}
-            <div className="p-4 flex flex-col flex-1 justify-between">
-                <div>
-                    <div className="flex justify-between items-start mb-2">
-                        <div>
+            <div className="p-4 flex flex-col flex-1 justify-between w-full">
+                <div className="w-full">
+                    <div className="flex justify-between items-start mb-2 w-full">
+                        <div className="w-full">
                             <h3 className="text-lg font-bold text-gray-900 dark:text-white group-hover:text-brand-600 transition-colors">
                                 {item.name}
                             </h3>
-                            <div className="flex flex-wrap gap-2 mt-1.5 mb-2">
-                                <DietBadge isVeg={item.is_veg} hasEgg={item.is_contains_egg} />
-                                <SpiceIndicator level={item.spice_level} />
+                            <div className="flex justify-between items-center w-full gap-2 mt-1.5 mb-2">
+                                <div className="flex items-center gap-2">
+                                    <DietBadge isVeg={item.is_veg} hasEgg={item.is_contains_egg} />
+                                    <SpiceIndicator level={item.spice_level} />
+                                </div>
+                                <div className="flex items-center gap-1 text-sm">
+                                    available
+                                    <Switch checked={item.is_available} onCheckedChange={(checked) => toggleAvailability.mutate(checked)} disabled={toggleAvailability.isPending} className="data-[state=checked]:bg-green-600 data-[state=unchecked]:bg-red-600" />
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -206,35 +255,51 @@ const MenuCard = ({ item }: { item: any }) => {
                     <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">
                         {item.description}
                     </p>
-                </div>
-                
-                {/* Footer / Action Area */}
-                <div className="mt-4 flex items-center justify-between pt-3 border-t border-gray-100 dark:border-gray-700">
-                     {/* Note: Price is typically in variants, but showing placeholder or 'View' */}
-                    <span className="text-xs text-gray-400 font-mono">
-                        {/* If you had a base price, render it here, e.g. ${item.price} */}
-                        Customizable
-                    </span>
-                    
-                    <button 
-                        disabled={!item.is_available}
-                        className={`
-                            px-4 py-1.5 rounded-lg text-sm font-medium transition-colors
-                            ${!item.is_available 
-                                ? 'bg-gray-200 text-gray-400 cursor-not-allowed' 
-                                : 'bg-brand-50 text-brand-700 hover:bg-brand-100 dark:bg-brand-900/30 dark:text-brand-300 dark:hover:bg-brand-900/50'
-                            }
-                        `}
-                    >
-                        {item.is_available ? 'View Options' : 'Unavailable'}
-                    </button>
+                    <div className="flex items-center justify-between mt-4 pt-3 border-t border-gray-100 dark:border-gray-800">
+                        <span className="text-xs font-medium text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-slate-900/50 px-2 py-1 rounded-md border border-gray-100 dark:border-gray-800">
+                            {prices.length} {prices.length === 1 ? 'Variant' : 'Variants'}
+                        </span>
+                        <span className="text-base font-bold text-gray-900 dark:text-white">
+                            {prices.length > 0 ? (
+                                minPrice === maxPrice ? `₹${minPrice}` : `₹${minPrice} - ₹${maxPrice}`
+                            ) : (
+                                <span className="text-gray-400 text-sm font-normal">--</span>
+                            )}
+                        </span>
+                    </div>
                 </div>
             </div>
+            {showDeleteModal && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+                    <div className="bg-white dark:bg-slate-800 rounded-xl shadow-2xl w-full max-w-md p-6 border border-gray-200 dark:border-gray-700">
+                        <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Delete Item</h3>
+                        <p className="text-gray-600 dark:text-gray-300 mb-6">
+                            Are you sure you want to delete <span className="font-semibold">{item.name}</span>? This action cannot be undone.
+                        </p>
+                        <div className="flex justify-end gap-3">
+                            <button 
+                                onClick={() => setShowDeleteModal(false)} 
+                                className="px-4 py-2 text-gray-700 dark:text-gray-300 font-medium hover:bg-gray-100 dark:hover:bg-slate-700 rounded-lg transition-colors"
+                            >
+                                Cancel
+                            </button>
+                            <button 
+                                onClick={() => deleteMenuItem.mutate()}
+                                disabled={deleteMenuItem.isPending}
+                                className="px-4 py-2 bg-red-600 text-white font-medium rounded-lg hover:bg-red-700 disabled:opacity-50 transition-colors"
+                            >
+                                {deleteMenuItem.isPending ? 'Deleting...' : 'Delete'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+            {openMenuDialog && <ProductDialog restaurant_id={item.restaurant.id} item={item} mode="edit" onClose={() => setOpenMenuDialog(false)} />}
         </div>
     )
 }
 
-function Menu({restaurant_id}: { restaurant_id: string }) {
+function Menu({restaurant_id, status}: { restaurant_id: string, status: string }) {
     const [openMenuDialog, setOpenMenuDialog] = useState(false)
 
     const [filters, setFilters] = useState<FilterState>({
@@ -258,10 +323,13 @@ function Menu({restaurant_id}: { restaurant_id: string }) {
         <div className="container mx-auto px-4 py-8">
             <div className="flex items-center justify-between w-full">
                 <h2 className="text-2xl font-bold mb-6 text-gray-900 dark:text-white">Full Menu</h2> 
-                <button onClick={() => setOpenMenuDialog(true)} className="mb-4 px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 transition-colors">
+                <button onClick={() => setOpenMenuDialog(true)} disabled={status !== 'approved'} className="mb-4 disabled:bg-brand-400 px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 transition-colors">
                     Add New Menu Item
                 </button>
             </div>
+            {status !== 'approved' && (
+                <p className="text-sm text-gray-500 dark:text-gray-400 w-full text-center">Menu Management is disabled when restaurant is not approved</p>
+            )}
             <div className="flex flex-col items-start justify-between gap-5">
                 <MenuFilters filters={filters} setFilters={setFilters} />
                 <div className="flex flex-wrap items-start justify-start gap-6">
@@ -291,7 +359,7 @@ function Menu({restaurant_id}: { restaurant_id: string }) {
                     <p>No menu items available at this time.</p>
                 </div>
             )}
-            {openMenuDialog && <ProductDialog restaurant_id={restaurant_id} onClose={() => setOpenMenuDialog(false)} />}
+            {openMenuDialog && <ProductDialog restaurant_id={restaurant_id} mode="add" onClose={() => setOpenMenuDialog(false)} />}
         </div>
     )
 }

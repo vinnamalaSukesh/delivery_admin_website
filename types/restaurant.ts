@@ -73,7 +73,7 @@ export interface Restaurant {
   region_id: string;
   allow_table_booking: boolean;
   allow_take_away: boolean;
-  commission_rate: number;
+  commision_rate: number;
   is_open: boolean;
   status: 'pending' | 'approved' | 'rejected';
   rating: number;

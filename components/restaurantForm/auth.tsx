@@ -8,9 +8,10 @@ import { faEdit, faEnvelope, faL, faPhone, faUser } from '@fortawesome/free-soli
 import { toast } from 'sonner';
 import api from '../request';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { useConfigStore } from '@/store/config';
 
 function AuthDetails({ formDetails, setFormDetails }: { formDetails: {user_id: string, phone: string, name: string, email: string, password: string}, setFormDetails: React.Dispatch<React.SetStateAction<{user_id: string, phone: string, name: string, email: string, password: string}>> }) {
-    
+    const { config } = useConfigStore();
     const [otp, setOtp] = useState<string[]>(['1', '2', '3', '4', '5', '6']);
     const [isOtpSent, setIsOtpSent] = useState(true);
     const [isVerified, setIsVerified] = useState(false);
@@ -93,9 +94,10 @@ function AuthDetails({ formDetails, setFormDetails }: { formDetails: {user_id: s
                 name: data.name,
                 phone: data.phone,
                 email: data.email,
-                password: data.password
+                password: data.password,
+                role: config?.food_delivery_model === "market_place" ? "seller" : "store_manager"
             };
-            const res = await api.post(`/restaurant/seller`, payload, { withCredentials: true });
+            const res = await api.post(`/food/seller`, payload, { withCredentials: true });
             return res;
         },
         onSuccess: () => {
@@ -149,7 +151,7 @@ function AuthDetails({ formDetails, setFormDetails }: { formDetails: {user_id: s
 
     return (
         <div className="w-full max-w-2xl mx-auto p-6 bg-white dark:bg-gray-900 shadow-md rounded-lg space-y-6">
-            <h2 className="text-2xl font-bold mb-4">Seller Authentication</h2>
+            <h2 className="text-2xl font-bold mb-4">{config?.food_delivery_model === "market_place" ? "Seller": "Store Manager"} Authentication</h2>
 
             <div className="w-100">
                 <div className="flex gap-2 items-center justify-between">

@@ -8,6 +8,7 @@ const sellerSidebarGroups = [
     title: "Business Overview",
     items: [
       { name: 'Restaurants', href: '/seller/restaurants', icon: faStore },
+      { name: "Global Menu", href: "/seller/menu", icon: faBookOpen },
       { name: "Dashboard", href: "/seller/dashboard", icon: faHome },
       { name: "Analytics", href: "/seller/analytics", icon: faChartLine },
     ]
@@ -17,14 +18,6 @@ const sellerSidebarGroups = [
     items: [
       { name: "Live Orders", href: "/seller/orders/live", icon: faUtensils },
       { name: "Order History", href: "/seller/orders/history", icon: faHistory },
-    ]
-  },
-  {
-    title: "Menu & Catalog",
-    items: [
-      { name: "My Menu", href: "/seller/menu", icon: faBookOpen },
-      { name: "Add-ons & Modifiers", href: "/seller/menu/modifiers", icon: faLayerGroup },
-      { name: "Item Availability", href: "/seller/menu/availability", icon: faToggleOn },
     ]
   },
   {

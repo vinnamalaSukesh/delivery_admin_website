@@ -24,54 +24,52 @@ function Page() {
   
   const [authForm, setAuthForm] = useState({ user_id: '', phone: '8688246389', name: '', email: '', password: '' }) 
   const [formDetails, setFormDetails] = useState<TRestaurantForm>({
-    name: "Green Leaf Pure Veg",
-    description: "Authentic South Indian breakfast and traditional lunch thalis. Experience the taste of home.",
-    cuisine_types: ["South Indian", "Pure Vegetarian", "Breakfast"],
-    search_tags: ["Dosa", "Idli", "Thali", "Filter Coffee"],
-    is_pure_veg: true,
-    contact_no: "+91 40 4567 1234",
+    name: "Delhi Highway - The Royal Dhaba",
+    description: "Experience the rich flavors of Punjab with our slow-cooked Dal Makhani, soft Naans, and spicy curries. A perfect family dining destination.",
+    cuisine_types: ["North Indian", "Punjabi", "Tandoor", "Chinese"],
+    search_tags: ["Dal Makhani", "Paneer Butter Masala", "Lassi", "Kulcha", "Thali"],
+    is_pure_veg: false, // Changed to false for variety, though images are veg
+    contact_no: "+91 80 2553 9876",
 
-    full_address: "Street Number 5, Near Apollo Hospital, Jubilee Hills",
-    city: "Hyderabad",
-    state: "Telangana",
-    pincode: "500033",
-    landmark: "Opposite Jubilee Hills Checkpost",
-    google_maps_link: "https://maps.app.goo.gl/JHExample456",
-    location_coordinates: [78.4123, 17.4265], // [longitude, latitude]
+    full_address: "No. 45, 1st A Cross Rd, KHB Colony, 5th Block, Koramangala",
+    city: "Bengaluru",
+    state: "Karnataka",
+    pincode: "560095",
+    landmark: "Behind Nexus Mall (Forum)",
+    google_maps_link: "https://maps.app.goo.gl/KoramangalaExample",
+    // Coordinates for Koramangala 5th Block (approx 1.2km from BTM location)
+    location_coordinates: [77.6155, 12.9345], // [longitude, latitude]
     region_id: '',
 
-    opening_time: "07:00",
-    closing_time: "22:30",
-    operating_days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+    opening_time: "11:00",
+    closing_time: "23:00",
+    operating_days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
 
-    average_prep_time: 15,
-    min_order_value: 100,
-    packaging_charges: 10,
-    pricing_for_two: 450, 
+    average_prep_time: 25,
+    min_order_value: 200,
+    packaging_charges: 25,
+    pricing_for_two: 800, 
     
-    fssai_number: "23321456789012",
-    gst_number: "36BBBBB1111B2Z6",
+    fssai_number: "11223344556677",
+    gst_number: "29AAAAA1234A1Z5",
     fssai_certificate: "https://collection.cloudinary.com/dgejnvhf2/025be7f8e44d05080fce8e62207de37a",
 
     cover_image: "https://res.cloudinary.com/dgejnvhf2/image/upload/v1769329654/Restaurant-Food-Promotion-Facebook-Cover-Design-scaled_uqy5cp.jpg",
     menu_images: [
       "https://res.cloudinary.com/dgejnvhf2/image/upload/v1769318283/menu-card-design-company-in-bangalore_hmo2cj.jpg",
-      "https://res.cloudinary.com/dgejnvhf2/image/upload/v1769318283/whatsapp-image-2025-03-23-at-64519-pm-2_lbrfrw.jpg",
-      "https://res.cloudinary.com/dgejnvhf2/image/upload/v1769318283/images_gwlolm.jpg"
+      "https://res.cloudinary.com/dgejnvhf2/image/upload/v1769318283/whatsapp-image-2025-03-23-at-64519-pm-2_lbrfrw.jpg"
     ],
     food_images: [
-      "https://res.cloudinary.com/dgejnvhf2/image/upload/v1769318496/veg_jhalfreji_vziwvt.jpg",
-      "https://res.cloudinary.com/dgejnvhf2/image/upload/v1769318493/alu_dum_qkiqhf.jpg",
       "https://res.cloudinary.com/dgejnvhf2/image/upload/v1769318493/alu_matar_dry_kmmex6.jpg",
       "https://res.cloudinary.com/dgejnvhf2/image/upload/v1769318494/chana_masala_tbcrx0.webp",
+      "https://res.cloudinary.com/dgejnvhf2/image/upload/v1769318496/veg_jhalfreji_vziwvt.jpg",
+      "https://res.cloudinary.com/dgejnvhf2/image/upload/v1769318493/alu_dum_qkiqhf.jpg"
     ],
     kitchen_images: [
       "https://res.cloudinary.com/dgejnvhf2/image/upload/v1769319088/professional-stainless-steel-kitchen-design-photo-was-made-restouraunt_613910-12332_sjrrj3.avif",
-      "https://res.cloudinary.com/dgejnvhf2/image/upload/v1769319087/istockphoto-2150648048-612x612_qpketa.jpg",
       "https://res.cloudinary.com/dgejnvhf2/image/upload/v1769319087/Kitchen-Slider.jpg_egbr68.webp"
     ],
     interior_images: [
-      "https://res.cloudinary.com/dgejnvhf2/image/upload/v1769319232/we-re-head-over-heels_ifqbzv.jpg",
       "https://res.cloudinary.com/dgejnvhf2/image/upload/v1769319231/the-veg-venjan-restaurant-ambience_cfvyhw.jpg",
       "https://res.cloudinary.com/dgejnvhf2/image/upload/v1769319230/images_w5v7pn.jpg"
     ],
@@ -80,32 +78,32 @@ function Page() {
 
     tables_for_booking: [
       {
-        tag: "Standard AC Dining",
-        description: "Comfortable 4-seater table in the main AC hall.",
-        capacity: 4,
-        booking_charges: 50,
-        images: ["https://res.cloudinary.com/dgejnvhf2/image/upload/v1769402934/Hbfe3019aeb894f9daba25c69e65763d3P_lvkexw.avif"]
+        tag: "Maharaja Family Suite",
+        description: "Premium seating with traditional decor for large groups.",
+        capacity: 10,
+        booking_charges: 500,
+        images: ["https://res.cloudinary.com/dgejnvhf2/image/upload/v1769402934/big-restaurant-chair-table-set_vwngf9.jpg"]
       },
       {
-        tag: "Private Family Section",
-        description: "Private booth for larger families.",
-        capacity: 8,
-        booking_charges: 200,
-        images: ["https://res.cloudinary.com/dgejnvhf2/image/upload/v1769402934/big-restaurant-chair-table-set_vwngf9.jpg"]
+        tag: "Couple Corner",
+        description: "Cozy 2-seater table near the window.",
+        capacity: 2,
+        booking_charges: 100,
+        images: ["https://res.cloudinary.com/dgejnvhf2/image/upload/v1769402934/Hbfe3019aeb894f9daba25c69e65763d3P_lvkexw.avif"]
       }
     ],
 
-    account_holder_name: "John Doe",
-    account_number: "50100123456789",
-    bank_name: "HDFC Bank",
-    branch_name: "Main Road Branch",
-    ifsc_code: "HDFC0001234",
+    account_holder_name: "Delhi Highway Foods Pvt Ltd",
+    account_number: "91502005678123",
+    bank_name: "ICICI Bank",
+    branch_name: "Koramangala 80 Feet Road",
+    ifsc_code: "ICIC0000256",
     account_type: "current",
-    upi_id: "restaurant.business@okaxis",
-    bank_verified: false,
+    upi_id: "delhihighway@okicici",
+    bank_verified: true,
 
-    commission_rate: 10,
-    verified: false,
+    commission_rate: 15,
+    verified: true,
   });
 
   useEffect(() => {

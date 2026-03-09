@@ -108,13 +108,26 @@ const UserMenu = ({ user, logout }: { user: UserType; logout: () => void }) => {
   useOnClickOutside(ref, () => setIsOpen(false));
 
   const isProfileIncomplete = !user.name || !user.email;
-
+  const getMapppedRoute = (role: string) => {
+    console.log("User role:", role);
+    switch (role) {
+      case "admin":
+        return "/admin/dashboard";
+      case "seller":
+      case "store_manager":
+        return "/seller/dashboard";
+      case "super_admin":
+        return "/super-admin/dashboard";
+      default:
+        return "/";
+    }
+  };
   const handleClick = () => {
     if(user && user?.roles?.length > 2){
       router.push('/login')
     }
     else{
-      router.push(`/${user?.roles[0]}/dashboard`)
+      router.push(getMapppedRoute(user?.roles[0]));
     }
   }
 

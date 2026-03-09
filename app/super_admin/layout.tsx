@@ -29,7 +29,6 @@ const sidebarGroups = [
     title: "Master Catalog",
     items: [
       { name: "Cuisines", href: "/super_admin/cuisines", icon: faUtensils },
-      { name: "Dietary Tags", href: "/super_admin/tags", icon: faLeaf },
     ]
   },
   {

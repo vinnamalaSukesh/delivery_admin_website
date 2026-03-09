@@ -4,10 +4,12 @@ import { RestaurantForm, TableForBooking } from '@/types/restaurant'
 import { useState } from 'react'
 import { Trash2, Plus, Image as ImageIcon, X, Users, DollarSign, Tag } from 'lucide-react';
 import { Switch } from '../ui/switch';
+import { useConfigStore } from '@/store/config';
 
 function Tables({ formDetails, setFormDetails }: { formDetails: RestaurantForm, setFormDetails: React.Dispatch<React.SetStateAction<RestaurantForm>> }) {
     const [isFileUploading, setIsFileUploading] = useState<{ [key: string]: boolean }>({ images: false });
-    
+    const { config } = useConfigStore()
+
     const [newTable, setNewTable] = useState<TableForBooking>({
         capacity: 2,
         images: [],
@@ -86,6 +88,7 @@ function Tables({ formDetails, setFormDetails }: { formDetails: RestaurantForm, 
             </div>
 
             <div className='flex items-center gap-5'>
+                {config?.table_booking_allowed &&
                 <div>
                     <Switch checked={formDetails.allow_table_booking || false}
                         onCheckedChange={(checked) => setFormDetails({
@@ -95,6 +98,8 @@ function Tables({ formDetails, setFormDetails }: { formDetails: RestaurantForm, 
                     />
                     <span className="ml-3 text-sm font-medium text-brand-700 dark:text-brand-300">Enable Table Booking</span>
                 </div>
+                }
+                {config?.take_away_allowed &&
                 <div>
                     <Switch checked={formDetails.allow_take_away || false}
                         onCheckedChange={(checked) => setFormDetails({
@@ -104,6 +109,7 @@ function Tables({ formDetails, setFormDetails }: { formDetails: RestaurantForm, 
                     />
                     <span className="ml-3 text-sm font-medium text-brand-700 dark:text-brand-300">Enable Take Away</span>
                 </div>
+                }
                 {role === 'admin' && <div>
                     <Switch checked={formDetails.verified || false}
                         onCheckedChange={(checked) => setFormDetails({

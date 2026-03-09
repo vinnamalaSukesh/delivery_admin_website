@@ -2,7 +2,7 @@
 
 import api from "@/components/request";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { MapPin, Clock, Star, CheckCircle2, XCircle, Utensils, Banknote, Building2, Image as ImageIcon,ShieldCheck, AlertCircle, LayoutGrid, CheckCircle,AlertTriangle,ChevronDown } from "lucide-react";
 import { useEffect, useState } from "react";
 import { RestaurantDetail } from "@/types/restaurant";
@@ -10,6 +10,10 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEdit } from "@fortawesome/free-solid-svg-icons";
 import dynamic from "next/dynamic";
 import { Switch } from "@/components/ui/switch";
+import Staff from "./staff";
+import Orders from "./orders";
+import Reviews from "./reviews";
+import { useRouter } from "next/navigation";
 const MenuSection = dynamic(()=> import("./menu"))
 const EditDetails = dynamic(()=> import('./edit'))
 
@@ -52,7 +56,16 @@ function RestaurantDetailPage() {
   const queryClient = useQueryClient();
   const [edit, setEdit] = useState(false);
   const [role, setRole] = useState('');
-  const [tab, setTab] = useState<'menu' | 'orders' | 'reviews' | 'gallery' | 'waiters'>('menu');
+  const [tab, setTab] = useState<'menu' | 'orders' | 'reviews' | 'gallery' | 'staff'>('menu');
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  
+  useEffect(() => {
+    const tab = searchParams.get('tab');
+    if (tab) {
+      setTab(tab as any);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     const storedRole = localStorage.getItem('userRole');
@@ -333,10 +346,10 @@ function RestaurantDetailPage() {
 
         <div className="flex items-center justify-start my-8">
           <div className="p-1 bg-gray-100 dark:bg-slate-800 rounded-xl inline-flex shadow-inner">
-            {['Menu', 'Orders', 'Reviews', 'Gallery', 'Waiters'].map((section) => (
+            {['Menu', 'Orders', 'Reviews', 'Gallery', 'Staff'].map((section) => (
               <button 
                 key={section}
-                onClick={() => setTab(section.toLowerCase() as any)} 
+                onClick={() => router.push(`/seller/restaurants/${id}?tab=${section.toLowerCase()}`)} 
                 className={`
                   px-10 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 ease-in-out
                   ${
@@ -352,9 +365,10 @@ function RestaurantDetailPage() {
           </div>
         </div>
 
-        {tab === 'menu' && <MenuSection restaurant_id={restaurant.restaurant_id}/>}
-        
-        {tab === 'gallery' &&
+        {tab === 'menu' ? <MenuSection restaurant_id={restaurant.restaurant_id} status={restaurant.status}/>
+        :tab === 'orders' ? <Orders />
+        :tab === 'reviews' ? <Reviews />
+        :tab === 'gallery' ?
         <div className="mt-6 mb-12 bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 p-6">
           <div className="space-y-8">
             <ImageSection title="Menu" images={restaurant.menu_images} />
@@ -363,8 +377,9 @@ function RestaurantDetailPage() {
             <ImageSection title="Kitchen" images={restaurant.kitchen_images} />
           </div>
         </div>
+        :tab === 'staff' ? <Staff/>
+        : null
         }
-
       </div>
     </div>
   )

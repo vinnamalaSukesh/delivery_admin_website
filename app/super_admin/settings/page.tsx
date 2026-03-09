@@ -2,7 +2,7 @@
 
 import api from '@/components/request';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import {  ShoppingBag, CalendarCheck, Loader2, AlertCircle, Palette,Check } from 'lucide-react';
+import {  ShoppingBag, CalendarCheck, Loader2, AlertCircle, Palette, Check, CreditCard } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useConfigStore } from '../../../store/config';
 import { Modules } from '@/types/config';
@@ -30,7 +30,10 @@ export default function ModuleConfigPage() {
     
     const { data, isLoading, isError } = useQuery<Modules>({
         queryKey: ['modules'],
-        queryFn: async () => (await api.get('/config')),
+        queryFn: async () => {
+            const res = await api.get('/config');
+            return res.data;
+        },
     });
 
     useEffect(() => {
@@ -249,6 +252,41 @@ export default function ModuleConfigPage() {
                             <svg className="h-4 w-4 text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
                             </svg>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="space-y-1.5">
+                        <label className="block text-sm font-medium text-brand-900 dark:text-brand-100">
+                            Payment Gateway
+                        </label>
+                        <div className="relative">
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <CreditCard className="text-brand-400" size={18} />
+                            </div>
+
+                            <select
+                                name="payment_gateway"
+                                value={config.payment_gateway || ''}
+                                onChange={(e) => {
+                                    const updatedConfig = { ...config, payment_gateway: e.target.value };
+                                    mutation.mutate(updatedConfig);
+                                }}
+                                className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-brand-900/50 
+                                            border border-brand-200 dark:border-brand-800 
+                                            text-brand-900 dark:text-brand-50 
+                                            rounded-xl focus:ring-2 focus:ring-brand-600 focus:border-transparent 
+                                            transition-all outline-none appearance-none cursor-pointer"
+                            >
+                                <option value="" disabled>Select Gateway</option>
+                                <option value="razorpay">Razorpay</option>
+                                <option value="stripe">Stripe</option>
+                                <option value="paypal">Paypal</option>
+                            </select>
+
+                            <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                <svg className="h-4 w-4 text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+                                </svg>
                             </div>
                         </div>
                     </div>

@@ -32,6 +32,21 @@ export default function LoginForm() {
         setSignupData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
     };
 
+  const getMapppedRoute = (role: string) => {
+    console.log("User role:", role);
+    switch (role) {
+      case "admin":
+        return "/admin/dashboard";
+      case "seller":
+      case "store_manager":
+        return "/seller/dashboard";
+      case "super_admin":
+        return "/super_admin/dashboard";
+      default:
+        return "/";
+    }
+  };
+
   const loginMutation = useMutation({
     mutationFn: async (credentials: { email: string; password: string }) => {
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/login`, {
@@ -55,7 +70,7 @@ export default function LoginForm() {
         if (profileResponse.ok && profileData) {
           setUser(profileData);
           localStorage.setItem("userRole", profileData.roles[0]);
-          router.push(`/${profileData.roles[0]}/dashboard`)
+          router.push(getMapppedRoute(profileData.roles[0]));
         }
       } catch (error) {
         console.error("Error fetching profile:", error);
