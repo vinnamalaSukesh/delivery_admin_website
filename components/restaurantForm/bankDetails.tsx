@@ -1,6 +1,6 @@
 'use client'
 import { RestaurantForm } from '@/types/restaurant'
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import { FormInput } from '../formInput'
 import { faUser, faIdCard, faUniversity, faCodeBranch, faBuilding, faWallet, faMobileAlt, faPercent } from '@fortawesome/free-solid-svg-icons'
 import { Switch } from '../ui/switch'
@@ -12,7 +12,12 @@ function BankDetails({
     formDetails: RestaurantForm, 
     setFormDetails: React.Dispatch<React.SetStateAction<RestaurantForm>> 
 }) {
-    const role = localStorage.getItem('userRole');
+    const [role, setRole] = useState('');
+
+    useEffect(() => {
+        const storedRole = localStorage.getItem('userRole');
+        setRole(storedRole || '');
+    }, []);
     const handleBankChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
         setFormDetails(prev => ({ ...prev, [name]: value }));

@@ -5,7 +5,7 @@ import { RestaurantCard } from "@/components/restaurant/card";
 import { Switch } from "@/components/ui/switch";
 import { Restaurant } from "@/types/restaurant";
 import { useInfiniteQuery } from "@tanstack/react-query"
-import { useState } from "react";
+import { useState, useEffect } from "react";
 interface PayloadParams {
   offset: number;
   limit: number;
@@ -15,7 +15,12 @@ interface PayloadParams {
 
 function Page() {
   const [filters, setFilters] = useState({ status: 'all', is_pure_veg: false });
-  const role = localStorage.getItem('userRole');
+  const [role, setRole] = useState('');
+
+  useEffect(() => {
+    const storedRole = localStorage.getItem('userRole');
+    setRole(storedRole || '');
+  }, []);
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
     queryKey: ['adminRestaurants', filters], 

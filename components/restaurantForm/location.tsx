@@ -2,7 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import api from '../request';
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import { FormInput } from './basicInfo';
 import { useAuthStore } from '@/store/auth';
 
@@ -10,10 +10,16 @@ const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"
 
 function Location({ formDetails, setFormDetails }: { formDetails: any; setFormDetails: React.Dispatch<React.SetStateAction<any>> }) {
     const { user } = useAuthStore()
+    const [selectedRole, setSelectedRole] = useState('');
+
     const handleChange = (key: string, val: any) => {
         setFormDetails({ ...formDetails, [key]: val });
     }
-    const selectedRole = localStorage.getItem('userRole');
+
+    useEffect(() => {
+        const storedRole = localStorage.getItem('userRole');
+        setSelectedRole(storedRole || '');
+    }, []);
 
     const toggleDay = (day: string) => {
         const currentDays = formDetails.operating_days || [];

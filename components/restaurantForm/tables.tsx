@@ -1,7 +1,7 @@
 'use client';
 import { uploadFile } from '@/lib/uploadFile';
 import { RestaurantForm, TableForBooking } from '@/types/restaurant'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Trash2, Plus, Image as ImageIcon, X, Users, DollarSign, Tag } from 'lucide-react';
 import { Switch } from '../ui/switch';
 import { useConfigStore } from '@/store/config';
@@ -9,6 +9,7 @@ import { useConfigStore } from '@/store/config';
 function Tables({ formDetails, setFormDetails }: { formDetails: RestaurantForm, setFormDetails: React.Dispatch<React.SetStateAction<RestaurantForm>> }) {
     const [isFileUploading, setIsFileUploading] = useState<{ [key: string]: boolean }>({ images: false });
     const { config } = useConfigStore()
+    const [role, setRole] = useState('');
 
     const [newTable, setNewTable] = useState<TableForBooking>({
         capacity: 2,
@@ -17,7 +18,11 @@ function Tables({ formDetails, setFormDetails }: { formDetails: RestaurantForm, 
         description: '',
         booking_charges: 0,
     })
-    const role = localStorage.getItem('userRole');
+
+    useEffect(() => {
+        const storedRole = localStorage.getItem('userRole');
+        setRole(storedRole || '');
+    }, []);
 
     const addTable = () => {
         if (!newTable.tag || newTable.capacity < 1) {
