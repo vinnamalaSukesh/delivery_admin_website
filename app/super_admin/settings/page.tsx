@@ -2,7 +2,7 @@
 
 import api from '@/components/request';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import {  ShoppingBag, CalendarCheck, Loader2, AlertCircle, Palette, Check, CreditCard } from 'lucide-react';
+import {  ShoppingBag, CalendarCheck, Loader2, AlertCircle, Palette, Check, CreditCard, Mail, Phone, MessageCircle, Globe, Clock, Youtube, Instagram, Facebook, Settings2, DollarSign, MapPin, Twitter } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useConfigStore } from '../../../store/config';
 import { Modules } from '@/types/config';
@@ -59,6 +59,12 @@ export default function ModuleConfigPage() {
     const handleToggle = (key: keyof Modules) => {
         if (!config) return;
         const updatedConfig = { ...config, [key]: !config[key] };
+        mutation.mutate(updatedConfig);
+    };
+
+    const handleInputChange = (field: keyof Modules, value: string | number) => {
+        if (!config) return;
+        const updatedConfig = { ...config, [field]: value };
         mutation.mutate(updatedConfig);
     };
 
@@ -288,6 +294,311 @@ export default function ModuleConfigPage() {
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
                                 </svg>
                             </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* --- SECTION 3: SUPPORT CONTACT --- */}
+            <section className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 shadow-sm">
+                <div className="flex items-start gap-4 mb-6">
+                    <div className="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 text-blue-500">
+                        <Phone size={24} />
+                    </div>
+                    <div>
+                        <h3 className="font-bold text-slate-800 dark:text-slate-200 text-lg">Support Contact</h3>
+                        <p className="text-sm text-slate-500 dark:text-slate-400">
+                            Configure customer support contact information
+                        </p>
+                    </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="space-y-2">
+                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                            Support Email
+                        </label>
+                        <div className="relative">
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <Mail className="text-slate-400" size={18} />
+                            </div>
+                            <input
+                                type="email"
+                                value={config.support_email || ''}
+                                onChange={(e) => handleInputChange('support_email', e.target.value)}
+                                onBlur={(e) => handleInputChange('support_email', e.target.value)}
+                                placeholder="support@example.com"
+                                className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="space-y-2">
+                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                            Support Phone
+                        </label>
+                        <div className="relative">
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <Phone className="text-slate-400" size={18} />
+                            </div>
+                            <input
+                                type="tel"
+                                value={config.support_phone || ''}
+                                onChange={(e) => handleInputChange('support_phone', e.target.value)}
+                                onBlur={(e) => handleInputChange('support_phone', e.target.value)}
+                                placeholder="+1 234 567 890"
+                                className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="space-y-2">
+                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                            WhatsApp Number
+                        </label>
+                        <div className="relative">
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <MessageCircle className="text-slate-400" size={18} />
+                            </div>
+                            <input
+                                type="tel"
+                                value={config.whatsapp_number || ''}
+                                onChange={(e) => handleInputChange('whatsapp_number', e.target.value)}
+                                onBlur={(e) => handleInputChange('whatsapp_number', e.target.value)}
+                                placeholder="+1 234 567 890"
+                                className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                            />
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* --- SECTION 4: REGIONAL SETTINGS --- */}
+            <section className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 shadow-sm">
+                <div className="flex items-start gap-4 mb-6">
+                    <div className="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 text-green-500">
+                        <Globe size={24} />
+                    </div>
+                    <div>
+                        <h3 className="font-bold text-slate-800 dark:text-slate-200 text-lg">Regional Settings</h3>
+                        <p className="text-sm text-slate-500 dark:text-slate-400">
+                            Configure currency and timezone for your application
+                        </p>
+                    </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                            Currency
+                        </label>
+                        <div className="relative">
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <DollarSign className="text-slate-400" size={18} />
+                            </div>
+                            <input
+                                type="text"
+                                value={config.currency || 'INR'}
+                                onChange={(e) => handleInputChange('currency', e.target.value)}
+                                onBlur={(e) => handleInputChange('currency', e.target.value)}
+                                placeholder="INR"
+                                className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="space-y-2">
+                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                            Timezone
+                        </label>
+                        <div className="relative">
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <Clock className="text-slate-400" size={18} />
+                            </div>
+                            <input
+                                type="text"
+                                value={config.timezone || 'Asia/Kolkata'}
+                                onChange={(e) => handleInputChange('timezone', e.target.value)}
+                                onBlur={(e) => handleInputChange('timezone', e.target.value)}
+                                placeholder="Asia/Kolkata"
+                                className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                            />
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* --- SECTION 5: SOCIAL MEDIA LINKS --- */}
+            <section className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 shadow-sm">
+                <div className="flex items-start gap-4 mb-6">
+                    <div className="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 text-purple-500">
+                        <Instagram size={24} />
+                    </div>
+                    <div>
+                        <h3 className="font-bold text-slate-800 dark:text-slate-200 text-lg">Social Media</h3>
+                        <p className="text-sm text-slate-500 dark:text-slate-400">
+                            Add your social media links
+                        </p>
+                    </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="space-y-2">
+                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                            YouTube Link
+                        </label>
+                        <div className="relative">
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <Youtube className="text-red-500" size={18} />
+                            </div>
+                            <input
+                                type="url"
+                                value={config.youtube_link || ''}
+                                onChange={(e) => handleInputChange('youtube_link', e.target.value)}
+                                onBlur={(e) => handleInputChange('youtube_link', e.target.value)}
+                                placeholder="https://youtube.com/@channel"
+                                className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="space-y-2">
+                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                            Instagram Link
+                        </label>
+                        <div className="relative">
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <Instagram className="text-pink-500" size={18} />
+                            </div>
+                            <input
+                                type="url"
+                                value={config.instagram_link || ''}
+                                onChange={(e) => handleInputChange('instagram_link', e.target.value)}
+                                onBlur={(e) => handleInputChange('instagram_link', e.target.value)}
+                                placeholder="https://instagram.com/username"
+                                className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="space-y-2">
+                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                            Facebook Link
+                        </label>
+                        <div className="relative">
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <Facebook className="text-blue-600" size={18} />
+                            </div>
+                            <input
+                                type="url"
+                                value={config.facebook_link || ''}
+                                onChange={(e) => handleInputChange('facebook_link', e.target.value)}
+                                onBlur={(e) => handleInputChange('facebook_link', e.target.value)}
+                                placeholder="https://facebook.com/page"
+                                className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                            />
+                        </div>
+                    </div>
+                    <div className="space-y-2">
+                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                            Twitter Link
+                        </label>
+                        <div className="relative">
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <Twitter className="text-blue-400" size={18} />
+                            </div>
+                            <input
+                                type="url"
+                                value={config.twitter_link || ''}
+                                onChange={(e) => handleInputChange('twitter_link', e.target.value)}
+                                onBlur={(e) => handleInputChange('twitter_link', e.target.value)}
+                                placeholder="https://twitter.com/username"
+                                className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                            />
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* --- SECTION 6: ADVANCED SETTINGS --- */}
+            <section className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 shadow-sm">
+                <div className="flex items-start gap-4 mb-6">
+                    <div className="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 text-orange-500">
+                        <Settings2 size={24} />
+                    </div>
+                    <div>
+                        <h3 className="font-bold text-slate-800 dark:text-slate-200 text-lg">Advanced Settings</h3>
+                        <p className="text-sm text-slate-500 dark:text-slate-400">
+                            Configure operational parameters and delivery settings
+                        </p>
+                    </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="space-y-2">
+                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                            Minimum Order Value
+                        </label>
+                        <div className="relative">
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <DollarSign className="text-slate-400" size={18} />
+                            </div>
+                            <input
+                                type="number"
+                                step="0.01"
+                                value={config.min_order_value || 0}
+                                onChange={(e) => handleInputChange('min_order_value', parseFloat(e.target.value) || 0)}
+                                onBlur={(e) => handleInputChange('min_order_value', parseFloat(e.target.value) || 0)}
+                                placeholder="0.00"
+                                className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="space-y-2">
+                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                            Max Delivery Distance (km)
+                        </label>
+                        <div className="relative">
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <MapPin className="text-slate-400" size={18} />
+                            </div>
+                            <input
+                                type="number"
+                                step="0.1"
+                                value={config.max_delivery_distance_km || 5}
+                                onChange={(e) => handleInputChange('max_delivery_distance_km', parseFloat(e.target.value) || 5)}
+                                onBlur={(e) => handleInputChange('max_delivery_distance_km', parseFloat(e.target.value) || 5)}
+                                placeholder="5"
+                                className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="space-y-2">
+                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                            Maintenance Mode
+                        </label>
+                        <div className="flex items-center h-[42px]">
+                            <button
+                                onClick={() => handleToggle('maintenance_mode')}
+                                disabled={mutation.isPending}
+                                className={`
+                                    relative inline-flex h-7 w-12 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2
+                                    ${mutation.isPending ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
+                                    ${config.maintenance_mode ? 'bg-orange-500' : 'bg-slate-300 dark:bg-slate-600'}
+                                `}
+                            >
+                                <span
+                                    className={`
+                                        inline-block h-5 w-5 transform rounded-full bg-white transition-transform
+                                        ${config.maintenance_mode ? 'translate-x-6' : 'translate-x-1'}
+                                    `}
+                                />
+                            </button>
+                            <span className={`ml-3 text-sm font-medium ${config.maintenance_mode ? 'text-orange-500' : 'text-slate-500'}`}>
+                                {config.maintenance_mode ? 'Enabled' : 'Disabled'}
+                            </span>
                         </div>
                     </div>
                 </div>
