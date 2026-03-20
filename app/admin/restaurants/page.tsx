@@ -49,7 +49,8 @@ function Page() {
         return undefined;
       }
       return allPages.length * 10;
-    }
+    },
+    enabled: !!role,
   });
   
 const restaurants = data?.pages.flatMap((page) => page) || [];

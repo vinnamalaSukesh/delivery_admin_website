@@ -22,87 +22,67 @@ function Page() {
   const progress = ((tab + 1) / STEPS.length) * 100;
   const router = useRouter();
   
-  const [authForm, setAuthForm] = useState({ user_id: '', phone: '8688246389', name: '', email: '', password: '' }) 
+  const [authForm, setAuthForm] = useState({ user_id: '', phone: '0123456789', name: '', email: '', password: '' }) 
   const [formDetails, setFormDetails] = useState<TRestaurantForm>({
-    name: "Delhi Highway - The Royal Dhaba",
-    description: "Experience the rich flavors of Punjab with our slow-cooked Dal Makhani, soft Naans, and spicy curries. A perfect family dining destination.",
-    cuisine_types: ["North Indian", "Punjabi", "Tandoor", "Chinese"],
-    search_tags: ["Dal Makhani", "Paneer Butter Masala", "Lassi", "Kulcha", "Thali"],
-    is_pure_veg: false, // Changed to false for variety, though images are veg
-    contact_no: "+91 80 2553 9876",
+    name: "Coastal Curries - Mangalorean Flavors",
+    description: "Bringing the taste of the Karavali coast to the city. Famous for our Ghee Roast, Neer Dosa, and authentic seafood preparations using fresh coconut and local spices.",
+    cuisine_types: ["South Indian", "Mangalorean", "Seafood", "Coastal"],
+    search_tags: ["Chicken Ghee Roast", "Neer Dosa", "Fish Curry", "Prawns Fry", "Kori Rotti"],
+    is_pure_veg: false,
+    contact_no: "+91 80 2667 4321",
 
-    full_address: "No. 45, 1st A Cross Rd, KHB Colony, 5th Block, Koramangala",
+    full_address: "No. 12, 27th Main Road, HSR Layout, Sector 1",
     city: "Bengaluru",
     state: "Karnataka",
-    pincode: "560095",
-    landmark: "Behind Nexus Mall (Forum)",
-    google_maps_link: "https://maps.app.goo.gl/KoramangalaExample",
-    // Coordinates for Koramangala 5th Block (approx 1.2km from BTM location)
-    location_coordinates: [77.6155, 12.9345], // [longitude, latitude]
+    pincode: "560102",
+    landmark: "Near Agara Lake",
+    google_maps_link: "https://maps.app.goo.gl/HSRCoastalExample",
+    location_coordinates: [77.6444, 12.9121], 
     region_id: '',
 
-    opening_time: "11:00",
-    closing_time: "23:00",
-    operating_days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+    opening_time: "11:30",
+    closing_time: "22:30",
+    operating_days: ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], // Closed on Mondays
 
-    average_prep_time: 25,
-    min_order_value: 200,
-    packaging_charges: 25,
-    pricing_for_two: 800, 
+    average_prep_time: 20,
+    min_order_value: 150,
+    packaging_charges: 20,
+    pricing_for_two: 600, 
     
-    fssai_number: "11223344556677",
-    gst_number: "29AAAAA1234A1Z5",
-    fssai_certificate: "https://collection.cloudinary.com/dgejnvhf2/025be7f8e44d05080fce8e62207de37a",
+    fssai_number: "99887766554433",
+    gst_number: "29CCCCC9876C1Z0",
+    fssai_certificate: "https://collection.cloudinary.com/dgejnvhf2/fssai-coastal-sample",
 
-    cover_image: "https://res.cloudinary.com/dgejnvhf2/image/upload/v1769329654/Restaurant-Food-Promotion-Facebook-Cover-Design-scaled_uqy5cp.jpg",
+    cover_image: "https://res.cloudinary.com/dgejnvhf2/image/upload/v1769329654/south-indian-coastal-thali_c1.jpg",
     menu_images: [
-      "https://res.cloudinary.com/dgejnvhf2/image/upload/v1769318283/menu-card-design-company-in-bangalore_hmo2cj.jpg",
-      "https://res.cloudinary.com/dgejnvhf2/image/upload/v1769318283/whatsapp-image-2025-03-23-at-64519-pm-2_lbrfrw.jpg"
+      "https://res.cloudinary.com/dgejnvhf2/image/upload/v1769318283/coastal-menu-1_m1.jpg"
     ],
     food_images: [
-      "https://res.cloudinary.com/dgejnvhf2/image/upload/v1769318493/alu_matar_dry_kmmex6.jpg",
-      "https://res.cloudinary.com/dgejnvhf2/image/upload/v1769318494/chana_masala_tbcrx0.webp",
-      "https://res.cloudinary.com/dgejnvhf2/image/upload/v1769318496/veg_jhalfreji_vziwvt.jpg",
-      "https://res.cloudinary.com/dgejnvhf2/image/upload/v1769318493/alu_dum_qkiqhf.jpg"
+      "https://res.cloudinary.com/dgejnvhf2/image/upload/v1769318493/chicken-ghee-roast_f1.jpg",
+      "https://res.cloudinary.com/dgejnvhf2/image/upload/v1769318494/neer-dosa-set_f2.webp",
+      "https://res.cloudinary.com/dgejnvhf2/image/upload/v1769318496/prawn-masala_f3.jpg"
     ],
     kitchen_images: [
-      "https://res.cloudinary.com/dgejnvhf2/image/upload/v1769319088/professional-stainless-steel-kitchen-design-photo-was-made-restouraunt_613910-12332_sjrrj3.avif",
-      "https://res.cloudinary.com/dgejnvhf2/image/upload/v1769319087/Kitchen-Slider.jpg_egbr68.webp"
+      "https://res.cloudinary.com/dgejnvhf2/image/upload/v1769319088/coastal-kitchen-setup_k1.avif"
     ],
     interior_images: [
-      "https://res.cloudinary.com/dgejnvhf2/image/upload/v1769319231/the-veg-venjan-restaurant-ambience_cfvyhw.jpg",
-      "https://res.cloudinary.com/dgejnvhf2/image/upload/v1769319230/images_w5v7pn.jpg"
+      "https://res.cloudinary.com/dgejnvhf2/image/upload/v1769319231/traditional-wood-interior_i1.jpg"
     ],
     allow_take_away: true,
-    allow_table_booking: true,
+    allow_table_booking: false,
 
-    tables_for_booking: [
-      {
-        tag: "Maharaja Family Suite",
-        description: "Premium seating with traditional decor for large groups.",
-        capacity: 10,
-        booking_charges: 500,
-        images: ["https://res.cloudinary.com/dgejnvhf2/image/upload/v1769402934/big-restaurant-chair-table-set_vwngf9.jpg"]
-      },
-      {
-        tag: "Couple Corner",
-        description: "Cozy 2-seater table near the window.",
-        capacity: 2,
-        booking_charges: 100,
-        images: ["https://res.cloudinary.com/dgejnvhf2/image/upload/v1769402934/Hbfe3019aeb894f9daba25c69e65763d3P_lvkexw.avif"]
-      }
-    ],
+    tables_for_booking: [], // No table booking for this one
 
-    account_holder_name: "Delhi Highway Foods Pvt Ltd",
-    account_number: "91502005678123",
-    bank_name: "ICICI Bank",
-    branch_name: "Koramangala 80 Feet Road",
-    ifsc_code: "ICIC0000256",
+    account_holder_name: "Coastal Curries Food & Beverages",
+    account_number: "50200012345678",
+    bank_name: "Axis Bank",
+    branch_name: "HSR Layout Branch",
+    ifsc_code: "UTIB0000456",
     account_type: "current",
-    upi_id: "delhihighway@okicici",
+    upi_id: "coastalcurries@okaxis",
     bank_verified: true,
 
-    commission_rate: 15,
+    commission_rate: 12,
     verified: true,
   });
 

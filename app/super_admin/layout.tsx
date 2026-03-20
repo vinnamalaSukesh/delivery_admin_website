@@ -1,6 +1,6 @@
 import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faBell, faSearch } from '@fortawesome/free-solid-svg-icons';
+import { faBell, faSearch, faTag } from '@fortawesome/free-solid-svg-icons';
 import { faChartLine, faMapMarkedAlt, faUserShield, faStore, faClipboardCheck, faUtensils, faLeaf, faMoneyBillWave, faCogs } from '@fortawesome/free-solid-svg-icons';
 import { Sidebar } from '@/components/sideBar';
 
@@ -36,6 +36,7 @@ const sidebarGroups = [
     items: [
       { name: "Payouts", href: "/super_admin/payouts", icon: faMoneyBillWave },
       { name: "Global Settings", href: "/super_admin/settings", icon: faCogs },
+      { name: "Coupons" , href: "/super_admin/coupons", icon: faTag },
     ]
   }
 ];

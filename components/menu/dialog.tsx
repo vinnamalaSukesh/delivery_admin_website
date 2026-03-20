@@ -185,7 +185,8 @@ interface MenuFormDetails {
                 is_contains_egg: boolean;
             }>;
         }>;
-    }>
+    }>;
+    global_menu?: string;
 }
 
 const variants = [
@@ -319,6 +320,7 @@ export default function ProductDialog({ onClose, restaurant_id, item, mode }: { 
     const [searchQuery, setSearchQuery] = useState("");
     const [showSearchResults, setShowSearchResults] = useState(false);
     const searchContainerRef = useRef<HTMLDivElement>(null);
+    const [selectedGlobalMenuId, setSelectedGlobalMenuId] = useState<string | null>(null);
 
     const uploadFile = async (file: File, setIsFileUploading: React.Dispatch<React.SetStateAction<boolean>>, type: string) => {
         setIsFileUploading(true);
@@ -364,30 +366,32 @@ export default function ProductDialog({ onClose, restaurant_id, item, mode }: { 
     }, []);
 
     const fetchMenuItemDetails = async (item_id: string) => {
-    try {
-        const res = await api.get(`/food/menu/global-menu/${item_id}`);
-        if (res.status === 200) {
-            setFormDetails({
-            name: res.data.name,
-            description: res.data.description,
-            category: res.data.category._id,
-            is_veg: res.data.is_veg,
-            is_contains_egg: res.data.is_contains_egg,
-            spice_level: res.data.spice_level,
-            images: res.data.images,
-            is_available: res.data.is_available,
-            available_days: res.data.available_days || [],
-            available_times: res.data.available_times || [],
-            tax_rate: res.data.tax_rate,
-            variants: variants});
-        } else {
-        toast.error("Failed to fetch menu item details");
+        try {
+            const res = await api.get(`/food/menu/global-menu/${item_id}`);
+            if (res.status === 200) {
+                setFormDetails({
+                name: res.data.name,
+                description: res.data.description,
+                category: res.data.category._id,
+                is_veg: res.data.is_veg,
+                is_contains_egg: res.data.is_contains_egg,
+                spice_level: res.data.spice_level,
+                images: res.data.images,
+                is_available: res.data.is_available,
+                available_days: res.data.available_days || [],
+                available_times: res.data.available_times || [],
+                tax_rate: res.data.tax_rate,
+                variants: variants});
+                setSelectedGlobalMenuId(item_id);
+            } else {
+            toast.error("Failed to fetch menu item details");
+            }
+        } catch (error) {
+            console.error("Error fetching menu item details:", error);
+            toast.error("Error fetching menu item details");
         }
-    } catch (error) {
-        console.error("Error fetching menu item details:", error);
-        toast.error("Error fetching menu item details");
-    }
     };
+
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
         const { name, value, type } = e.target;
         const val = type === 'checkbox' ? (e.target as HTMLInputElement).checked : value;
@@ -436,13 +440,13 @@ export default function ProductDialog({ onClose, restaurant_id, item, mode }: { 
             }
         }
     })
-
+    
     const handleSubmit = () => {
         const payload = { ...formDetails}
         if (typeof payload.category === 'object' && payload.category !== null) {
-            // @ts-ignore
-            payload.category = payload.category.id || payload.category._id;
+            payload.category = payload.category.id
         }
+        payload.global_menu = selectedGlobalMenuId ?? undefined;
         if (mode === 'edit') {
             updateMenuMutation.mutate(payload);
         } else {

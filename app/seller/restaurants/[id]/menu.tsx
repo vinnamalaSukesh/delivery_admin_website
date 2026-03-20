@@ -1,12 +1,12 @@
 'use client'
 
 import api from "@/components/request"
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { useQuery, useMutation, useQueryClient, useInfiniteQuery } from "@tanstack/react-query"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faLeaf, faEgg, faFire, faImage, faBan } from "@fortawesome/free-solid-svg-icons"
-import { useState } from "react"
+import { useState, useEffect, useRef, useMemo } from "react"
 import ProductDialog from "@/components/menu/dialog"
-import { ChevronDown, Filter, X, Search, Edit, Trash, Trash2 } from "lucide-react"
+import { ChevronDown, Filter, X, Search, Edit, Trash, Trash2, Loader2 } from "lucide-react"
 import { Switch } from "@/components/ui/switch"
 
 const SpiceIndicator = ({ level }: { level: string }) => {
@@ -301,6 +301,7 @@ const MenuCard = ({ item }: { item: any }) => {
 
 function Menu({restaurant_id, status}: { restaurant_id: string, status: string }) {
     const [openMenuDialog, setOpenMenuDialog] = useState(false)
+    const refetchDetectRef = useRef<HTMLDivElement | null>(null);
 
     const [filters, setFilters] = useState<FilterState>({
         search: "",
@@ -311,13 +312,53 @@ function Menu({restaurant_id, status}: { restaurant_id: string, status: string }
         spice_level: 'none'
     });
     
-    const { data: menu, isLoading, isError } = useQuery({
+    const { 
+        data, 
+        isLoading, 
+        isError, 
+        fetchNextPage, 
+        hasNextPage, 
+        isFetchingNextPage 
+    } = useInfiniteQuery({
         queryKey: ['restaurant-menu', restaurant_id, filters],
-        queryFn: async () => {
-            const res = await api.post(`/food/menu/${restaurant_id}`, filters);
+        queryFn: async ({ pageParam = 1 }) => {
+            const res = await api.post(`/food/menu/${restaurant_id}`, {
+                ...filters,
+                page: pageParam,
+                limit: 5
+            });
             return res.data;
-        }
+        },
+        getNextPageParam: (lastPage, allPages) => {
+            if (!lastPage?.menu_items || lastPage.menu_items.length === 0) return undefined;
+            const totalLoaded = allPages.reduce((sum, page) => sum + (page.menu_items?.length || 0), 0);
+            if (totalLoaded >= lastPage.count) return undefined;
+            return allPages.length + 1;
+        },
+        initialPageParam: 1
     })
+
+    const menu = useMemo(() => {
+        return data?.pages?.flatMap(page => page.menu_items || []) || [];
+    }, [data]);
+
+    // Intersection Observer for infinite scroll
+    useEffect(() => {
+        if (!refetchDetectRef.current) return;
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
+                    fetchNextPage();
+                }
+            },
+            { threshold: 0.1 }
+        );
+
+        observer.observe(refetchDetectRef.current);
+
+        return () => observer.disconnect();
+    }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
     return (
         <div className="container mx-auto px-4 py-8">
@@ -337,6 +378,16 @@ function Menu({restaurant_id, status}: { restaurant_id: string, status: string }
                         <MenuCard key={item._id || index} item={item} />
                     ))}
                 </div>
+                
+                {/* Infinite scroll trigger */}
+                <div ref={refetchDetectRef} className="h-10 w-full" />
+                
+                {/* Loading indicator for next page */}
+                {isFetchingNextPage && (
+                    <div className="flex justify-center items-center py-8 w-full">
+                        <Loader2 className="w-8 h-8 text-brand-600 animate-spin" />
+                    </div>
+                )}
             </div>
             
             {isLoading &&
@@ -354,7 +405,7 @@ function Menu({restaurant_id, status}: { restaurant_id: string, status: string }
              </div>
             }
             
-            {menu && menu.length === 0 && (
+            {!isLoading && menu && menu.length === 0 && (
                 <div className="text-center py-12 text-gray-500">
                     <p>No menu items available at this time.</p>
                 </div>

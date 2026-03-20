@@ -117,7 +117,7 @@ const UserMenu = ({ user, logout }: { user: UserType; logout: () => void }) => {
       case "store_manager":
         return "/seller/dashboard";
       case "super_admin":
-        return "/super-admin/dashboard";
+        return "/super_admin/dashboard";
       default:
         return "/";
     }

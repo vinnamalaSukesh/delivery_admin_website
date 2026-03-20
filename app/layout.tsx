@@ -18,7 +18,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Sattvic Foods Admin",
+  title: "Admin Dashboard",
   description: "Developed by sukesh reddy",
   icons: {
     icon: '/logo.png',

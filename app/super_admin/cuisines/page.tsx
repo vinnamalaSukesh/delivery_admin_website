@@ -3,6 +3,7 @@
 import api from '@/components/request'
 import { useRef, useCallback, useState } from 'react'
 import { useInfiniteQuery, useMutation, useQueryClient, useQuery } from '@tanstack/react-query'
+import { CategorySelect } from '@/components/menu/dialog'
 
 interface FoodItem {
   _id: string
@@ -48,18 +49,18 @@ function Page() {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [currentId, setCurrentId] = useState<string | null>(null)
   const [formData, setFormData] = useState<FoodPayload>({
-    name: 'Spicy Chicken Burger',
-    description: 'Crispy fried chicken patty topped with jalapeños, lettuce, cheese, and spicy mayo on a brioche bun.',
-    category: 'Burgers',
+    name: 'Atlantic Grilled Salmon',
+    description: 'Wild-caught salmon fillet seasoned with herbs and lemon, served with asparagus.',
+    category: 'Main Course',
     is_veg: false,
-    is_contains_egg: true, // Buns or mayo often contain egg
-    spice_level: 'medium',
-    images: ['https://example.com/images/chicken-burger-front.jpg', 'https://example.com/images/chicken-burger-side.jpg'],
-    tax_rate: 12.5
+    is_contains_egg: false,
+    spice_level: 'low',
+    images: ['https://example.com/images/salmon-dish.jpg'],
+    tax_rate: 15.0
   })
 
   const { data: categories } = useQuery({
-    queryKey: ['menu_categories'],
+    queryKey: ['menuCategories'],
     queryFn: async () => {
       const res = await api.get('/food/menu_categories')
       return res.data as MenuCategory[]
@@ -280,20 +281,11 @@ function Page() {
                   onChange={e => setFormData({ ...formData, description: e.target.value })}
                 />
               </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Category</label>
-                <select
-                  required
-                  className="mt-1 block w-full rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white px-3 py-2 shadow-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
-                  value={formData.category}
-                  onChange={e => setFormData({ ...formData, category: e.target.value })}
-                >
-                  <option value="">Select Category</option>
-                  {categories?.map((cat) => (
-                    <option key={cat._id} value={cat._id}>{cat.name}</option>
-                  ))}
-                </select>
-              </div>
+              <CategorySelect 
+                category={formData.category} 
+                setCategory={(cat_id: string) => setFormData(p => ({ ...p, category: cat_id }))} 
+                categories={categories || []} 
+              />
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Spice Level</label>

@@ -13,7 +13,7 @@ import { useConfigStore } from '@/store/config';
 function AuthDetails({ formDetails, setFormDetails }: { formDetails: {user_id: string, phone: string, name: string, email: string, password: string}, setFormDetails: React.Dispatch<React.SetStateAction<{user_id: string, phone: string, name: string, email: string, password: string}>> }) {
     const { config } = useConfigStore();
     const [otp, setOtp] = useState<string[]>(['1', '2', '3', '4', '5', '6']);
-    const [isOtpSent, setIsOtpSent] = useState(true);
+    const [isOtpSent, setIsOtpSent] = useState(false);
     const [isVerified, setIsVerified] = useState(false);
     const [isEditing, setIsEditing] = useState(false); 
     const otpInputRefs = useRef<HTMLInputElement[]>([]);
