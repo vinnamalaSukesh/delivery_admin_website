@@ -66,6 +66,7 @@ export interface RestaurantForm {
 export interface Restaurant {
   restaurant_id: string;
   name: string;
+  business_type: string;
   description: string;
   contact_no: string;
   is_pure_veg: boolean;

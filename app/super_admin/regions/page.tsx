@@ -1,222 +1,163 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
+import { MapContainer, TileLayer, Polygon, useMapEvents } from 'react-leaflet'
+import * as h3 from 'h3-js'
 import { FormInput } from '@/components/formInput'
-import { faMapMarkedAlt, faCode, faMapPin, faPlus, faTimes,faGlobeAmericas } from '@fortawesome/free-solid-svg-icons'
+import { faMapMarkedAlt, faCode, faPlus, faTimes, faGlobeAmericas, faUserShield } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import api from '@/components/request'
 import { toast } from 'sonner'
-import { Region, AdminUser } from '../../../types/region'
+import 'leaflet/dist/leaflet.css'
+
+// Configuration
+const H3_RESOLUTION = 7; // Adjust zoom level (6-8 is usually best for regions)
 
 export default function RegionsPage() {
   const [showAddRegionModal, setShowAddRegionModal] = useState(false)
+  const [selectedHex, setSelectedHex] = useState<string | null>(null)
   const queryClient = useQueryClient()
+  
   const [formData, setFormData] = useState({
-    name: 'Mumbai South',
-    code: 'MUM-S',
-    pincodes: '400001, 400005, 400021, 400025',
-    admins: '',
+    name: '',
+    code: '',
+    admins: [] as string[],
     is_active: true
   });
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value, type, checked } = e.target
-    setFormData(prev => ({
-      ...prev,
-      [name]: type === 'checkbox' ? checked : value
-    }))
+  // Fetch Admins and Regions
+  const { data: admins } = useQuery({ queryKey: ['admins'], queryFn: () => api.get('/admin/admins').then(res => res.data) })
+  const { data: regions } = useQuery({ queryKey: ['regions'], queryFn: () => api.get('/admin/regions').then(res => res.data) })
+
+  // Map Click Handler Component
+  function MapClickHandler() {
+    useMapEvents({
+      click(e) {
+        const hex = h3.latLngToCell(e.latlng.lat, e.latlng.lng, H3_RESOLUTION);
+        setSelectedHex(hex);
+        setShowAddRegionModal(true); // Open form when hex is clicked
+      },
+    });
+    return null;
   }
 
-  const { data: admins, isLoading } = useQuery({
-    queryKey: ['admins'],
-    queryFn: async () => {
-      const response = await api.get('/admin/admins')
-      return response.data as AdminUser[]
-    },
-  })
-
-  const { data: regions } = useQuery({
-    queryKey: ['regions'],
-    queryFn: async () => {
-      const response = await api.get('/admin/regions')
-      return response.data as Region[]
-    },
-  })
+  // Convert H3 Hex to Leaflet LatLngs for rendering
+  const getVisualHex = (hexCode: string) => {
+    return h3.cellToBoundary(hexCode).map(boundary => [boundary[0], boundary[1]] as [number, number]);
+  };
 
   const addRegionMutation = useMutation({
-    mutationFn: async (newRegion: Region) => {
-      const res = await api.post('/admin/region', newRegion)
-      return res
-    },
-    onSuccess: (data) => {
-      toast.success('Region added successfully!')
+    mutationFn: async (newRegion: any) => await api.post('/admin/region', newRegion),
+    onSuccess: () => {
+      toast.success('Region defined successfully!');
       queryClient.invalidateQueries({ queryKey: ['regions'] });
+      setShowAddRegionModal(false);
+      setSelectedHex(null);
     }
-  })
+  });
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    
-    const newRegion: Region = {
-      name: formData.name,
-      code: formData.code,
-      pincodes: formData.pincodes.split(',').map(p => p.trim()).filter(p => p !== ''),
-      admins: formData.admins.split(',').map(a => a.trim()).filter(a => a !== ''),
-      is_active: formData.is_active
+    e.preventDefault();
+    if (!selectedHex) return;
+
+    const payload = {
+      ...formData,
+      h3_indices: [selectedHex], // We store the H3 index here
+      resolution: H3_RESOLUTION
     }
-    addRegionMutation.mutate(newRegion)
-    setShowAddRegionModal(false)
-    setFormData({ name: '', code: '', pincodes: '', admins: '', is_active: true })
+    addRegionMutation.mutate(payload);
   }
 
   return (
-    <div className="min-h-screen p-6 bg-brand-50 dark:bg-gray-950/20 text-brand-900 dark:text-brand-50">
-      
-      {/* Header Section */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+    <div className="flex flex-col h-screen bg-brand-50 dark:bg-gray-950 overflow-hidden">
+      {/* Header */}
+      <div className="p-4 bg-white dark:bg-gray-900 border-b flex justify-between items-center shadow-sm">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Regions Management</h1>
-          <p className="text-brand-600 dark:text-brand-400">Manage service areas, pincodes, and regional admins.</p>
+          <h1 className="text-xl font-bold">Region Setup</h1>
+          <p className="text-xs text-brand-500">Click on the map to define a new hexagonal service area (Res: {H3_RESOLUTION})</p>
         </div>
-        
-        <button 
-          onClick={() => setShowAddRegionModal(true)}
-          className="flex items-center justify-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl shadow-lg transition-all active:scale-95"
-        >
-          <FontAwesomeIcon icon={faPlus} />
-          <span>Add New Region</span>
-        </button>
       </div>
 
-      {/* Regions Grid / Empty State */}
-      {regions?.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-20 border-2 border-dashed border-brand-200 dark:border-brand-800 rounded-3xl">
-          <div className="w-16 h-16 bg-brand-100 dark:bg-brand-900 flex items-center justify-center rounded-full mb-4">
-            <FontAwesomeIcon icon={faGlobeAmericas} className="text-2xl text-brand-500" />
-          </div>
-          <h3 className="text-xl font-semibold">No Regions Found</h3>
-          <p className="text-brand-500 mb-6">Start by creating your first operating region.</p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {regions && regions.map((region, idx) => (
-            <div key={idx} className="p-5 bg-white dark:bg-brand-900/40 border border-brand-100 dark:border-brand-800 rounded-2xl shadow-sm">
-              <div className="flex justify-between items-start mb-4">
-                <div>
-                  <h3 className="text-lg font-bold">{region.name}</h3>
-                  <span className="text-xs font-mono bg-brand-100 dark:bg-brand-800 px-2 py-1 rounded text-brand-700 dark:text-brand-300">
-                    {region.code}
-                  </span>
-                </div>
-                <div className={`h-2.5 w-2.5 rounded-full ${region.is_active ? 'bg-green-500' : 'bg-red-500'}`} />
-              </div>
-              <div className="space-y-2 text-sm">
-                <p className="text-brand-600 dark:text-brand-400">
-                  <span className="font-medium">Pincodes:</span> {region.pincodes.length} areas
-                </p>
-                <p className="text-brand-600 dark:text-brand-400">
-                  <span className="font-medium">Admins:</span> {region.admins.join(', ')}
-                </p>
-              </div>
-            </div>
+      <div className="flex-1 relative">
+        {/* Leaflet Map */}
+        <MapContainer 
+          center={[19.0760, 72.8777]} 
+          zoom={11} 
+          className="h-full w-full z-0"
+        >
+          <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+          
+          <MapClickHandler />
+
+          {/* Render existing regions */}
+          {regions?.map((region: any) => (
+             region.h3_indices?.map((hex: string) => (
+                <Polygon 
+                    key={hex} 
+                    positions={getVisualHex(hex)} 
+                    pathOptions={{ color: region.is_active ? '#0ea5e9' : '#ef4444', fillOpacity: 0.4 }} 
+                />
+             ))
           ))}
-        </div>
-      )}
+
+          {/* Render current selection */}
+          {selectedHex && (
+            <Polygon 
+              positions={getVisualHex(selectedHex)} 
+              pathOptions={{ color: '#f59e0b', fillColor: '#f59e0b', fillOpacity: 0.6 }} 
+            />
+          )}
+        </MapContainer>
+      </div>
 
       {/* Add Region Modal */}
       {showAddRegionModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-950/40 backdrop-blur-sm">
-          <div className="relative w-full max-w-lg bg-white dark:bg-gray-900 rounded-2xl shadow-2xl overflow-hidden border border-brand-100 dark:border-brand-800 animate-in fade-in zoom-in duration-200">
-            
-            {/* Modal Header */}
-            <div className="px-6 py-4 border-b border-brand-100 dark:border-brand-800 flex justify-between items-center bg-brand-50/50 dark:bg-brand-950/20">
-              <h2 className="text-xl font-bold">Add New Region</h2>
-              <button onClick={() => setShowAddRegionModal(false)} className="text-brand-400 hover:text-brand-600">
-                <FontAwesomeIcon icon={faTimes} size="lg" />
-              </button>
+        <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="w-full max-w-md bg-white dark:bg-gray-900 rounded-2xl shadow-2xl overflow-hidden border border-brand-100">
+            <div className="px-6 py-4 border-b flex justify-between items-center">
+              <h2 className="font-bold">Configure Region: {selectedHex}</h2>
+              <button onClick={() => setShowAddRegionModal(false)}><FontAwesomeIcon icon={faTimes} /></button>
             </div>
 
-            {/* Modal Body */}
             <form onSubmit={handleSubmit} className="p-6 space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <FormInput 
-                  label="Region Name"
-                  name="name"
-                  icon={faMapMarkedAlt}
-                  placeholder="e.g. Mumbai North"
-                  value={formData.name}
-                  onChange={handleInputChange}
-                />
-                <FormInput 
-                  label="Region Code"
-                  name="code"
-                  icon={faCode}
-                  placeholder="e.g. MUM-N"
-                  value={formData.code}
-                  onChange={handleInputChange}
-                />
-              </div>
-
               <FormInput 
-                label="Pincodes (Comma separated)"
-                name="pincodes"
-                icon={faMapPin}
-                placeholder="400001, 400002..."
-                value={formData.pincodes}
-                onChange={handleInputChange}
+                label="Region Name" 
+                name="name" 
+                icon={faMapMarkedAlt} 
+                placeholder="e.g. Mumbai Hub"
+                value={formData.name} 
+                onChange={(e) => setFormData({...formData, name: e.target.value})}
+              />
+              
+              <FormInput 
+                label="Region Code" 
+                name="code" 
+                icon={faCode} 
+                placeholder="MUM-01"
+                value={formData.code} 
+                onChange={(e) => setFormData({...formData, code: e.target.value})}
               />
 
-              <select
-                name="admins"
-                multiple
-                value={formData.admins.split(',').map(a => a.trim())}
-                onChange={(e) => {
-                  const selectedOptions = Array.from(e.target.selectedOptions).map(option => option.value)
-                  setFormData(prev => ({
-                    ...prev,
-                    admins: selectedOptions.join(', ')
-                  }))
-                }}
-                className="w-full px-4 py-2.5 bg-white dark:bg-brand-900/50 border border-brand-200 dark:border-brand-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 text-brand-900 dark:text-brand-50"
-              >
-                <option value="" disabled>Select Admins</option>
-                {admins?.map((admin) => (
-                  <option key={admin.email} value={admin.id}>
-                    {admin.name} ({admin.email})
-                  </option>
-                ))}
-              </select>
-
-              {/* Status Toggle */}
-              <div className="flex items-center gap-3 py-2">
-                <input 
-                  type="checkbox" 
-                  id="is_active"
-                  name="is_active"
-                  checked={formData.is_active}
-                  onChange={handleInputChange}
-                  className="w-5 h-5 accent-brand-600 rounded"
-                />
-                <label htmlFor="is_active" className="text-sm font-medium cursor-pointer">
-                  Set Region as Active
+              <div>
+                <label className="block text-sm font-medium mb-2 flex items-center gap-2">
+                  <FontAwesomeIcon icon={faUserShield} className="text-brand-500" />
+                  Assign Admin
                 </label>
+                <select
+                  className="w-full px-4 py-2 bg-gray-50 dark:bg-gray-800 border rounded-xl"
+                  onChange={(e) => setFormData({...formData, admins: [e.target.value]})}
+                >
+                  <option value="">Select an Admin</option>
+                  {admins?.map((admin: any) => (
+                    <option key={admin.id} value={admin.id}>{admin.name}</option>
+                  ))}
+                </select>
               </div>
 
-              {/* Action Buttons */}
               <div className="flex gap-3 pt-4">
-                <button 
-                  type="button"
-                  onClick={() => setShowAddRegionModal(false)}
-                  className="flex-1 px-4 py-2.5 border border-brand-200 dark:border-brand-700 rounded-xl hover:bg-brand-50 dark:hover:bg-brand-800 transition-colors"
-                >
-                  Cancel
-                </button>
-                <button 
-                  type="submit"
-                  className="flex-1 px-4 py-2.5 bg-brand-600 text-white rounded-xl hover:bg-brand-700 shadow-md transition-all font-semibold"
-                >
-                  Save Region
+                <button type="submit" className="flex-1 py-3 bg-brand-600 text-white rounded-xl font-bold hover:bg-brand-700">
+                  Save Service Area
                 </button>
               </div>
             </form>

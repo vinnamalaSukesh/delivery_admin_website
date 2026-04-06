@@ -2,14 +2,18 @@
 
 import api from '@/components/request';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import {  ShoppingBag, CalendarCheck, Loader2, AlertCircle, Palette, Check, CreditCard, Mail, Phone, MessageCircle, Globe, Clock, Youtube, Instagram, Facebook, Settings2, DollarSign, MapPin, Twitter } from 'lucide-react';
+import {  ShoppingBag, CalendarCheck, Loader2, AlertCircle, Palette, Check, CreditCard, Mail, Phone, MessageCircle, Globe, Clock, Youtube, Instagram, Facebook, Settings2, DollarSign, MapPin, Twitter, Truck, ShoppingBasket, Pill, UploadCloud } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useConfigStore } from '../../../store/config';
 import { Modules } from '@/types/config';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBriefcase } from '@fortawesome/free-solid-svg-icons';
+import { uploadFile } from '@/lib/uploadFile';
 
 const MODULE_CONFIG = [
+    { key: 'food_delivery_allowed', label: 'Food Delivery', icon: Truck, color: 'text-green-500', disabledToggle: true },
+    { key: 'grocery_delivery_allowed', label: 'Grocery Delivery', icon: ShoppingBasket, color: 'text-orange-500', disabledToggle: true },
+    { key: 'pharmacy_delivery_allowed', label: 'Pharmacy Delivery', icon: Pill, color: 'text-red-500', disabledToggle: true },
     { key: 'take_away_allowed', label: 'Take Away', icon: ShoppingBag, color: 'text-blue-500' },
     { key: 'table_booking_allowed', label: 'Table Booking', icon: CalendarCheck, color: 'text-purple-500' },
 ] as const;
@@ -27,6 +31,7 @@ export default function ModuleConfigPage() {
     const queryClient = useQueryClient();
     const { config, setConfig } = useConfigStore()
     const [localColor, setLocalColor] = useState<string>(config?.theme || '');
+    const [isUploading, setIsUploading] = useState(false);
     
     const { data, isLoading, isError } = useQuery<Modules>({
         queryKey: ['modules'],
@@ -76,6 +81,24 @@ export default function ModuleConfigPage() {
         }
     };
 
+    const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (!e.target.files || e.target.files.length === 0) return;
+        setIsUploading(true);
+        try {
+            const file = e.target.files[0];
+            const url = await uploadFile(file);
+            if (url && typeof url === 'string' && config) {
+                const updatedConfig = { ...config, app_logo: url };
+                mutation.mutate(updatedConfig);
+            }
+        } catch (error) {
+            console.error('Upload failed', error);
+            alert("Failed to upload logo.");
+        } finally {
+            setIsUploading(false);
+        }
+    };
+
     if (isLoading) {
         return (
             <div className="flex items-center justify-center h-[50vh]">
@@ -114,6 +137,33 @@ export default function ModuleConfigPage() {
                     </div>
                 </div>
 
+            <div className="flex flex-col gap-8">
+                {/* App Name and Logo */}
+                <div className="flex flex-col md:flex-row items-start md:items-center gap-6">
+                    <div className="relative w-24 h-24 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 flex items-center justify-center overflow-hidden hover:border-brand-500 transition-colors">
+                        {isUploading ? (
+                            <Loader2 className="animate-spin text-brand-500" size={24} />
+                        ) : config.app_logo ? (
+                            <img src={config.app_logo} alt="App Logo" className="w-full h-full object-contain p-1" />
+                        ) : (
+                            <UploadCloud className="text-slate-400" size={24} />
+                        )}
+                        <input type="file" accept="image/*" onChange={handleLogoUpload} disabled={isUploading} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" title="Upload Logo" />
+                    </div>
+                    <div className="flex-1 space-y-2 w-full md:max-w-md">
+                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">App Name</label>
+                        <input 
+                            type="text" 
+                            value={config.app_name || ''} 
+                            onChange={(e) => handleInputChange('app_name', e.target.value)} 
+                            onBlur={(e) => handleInputChange('app_name', e.target.value)}
+                            placeholder="Enter app name"
+                            className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none text-slate-900 dark:text-slate-50"
+                        />
+                    </div>
+                </div>
+
+                {/* Color and Presets */}
                 <div className="flex flex-col md:flex-row items-center gap-8">
                     {/* Color Input Controls */}
                     <div className="flex items-center gap-3">
@@ -164,6 +214,7 @@ export default function ModuleConfigPage() {
                         </div>
                     </div>
                 </div>
+            </div>
             </section>
 
             {/* --- SECTION 2: MODULES --- */}
@@ -173,6 +224,7 @@ export default function ModuleConfigPage() {
                     {MODULE_CONFIG.map((module) => {
                         const isEnabled = config[module.key as keyof Modules] as boolean;
                         const Icon = module.icon;
+                    const isDisabledToggle = 'disabledToggle' in module && module.disabledToggle;
 
                         return (
                             <div 
@@ -206,11 +258,11 @@ export default function ModuleConfigPage() {
 
                                     {/* Custom Toggle Switch */}
                                     <button
-                                        onClick={() => handleToggle(module.key as keyof Modules)}
-                                        disabled={mutation.isPending}
+                                    onClick={() => !isDisabledToggle && handleToggle(module.key as keyof Modules)}
+                                    disabled={mutation.isPending || isDisabledToggle}
                                         className={`
                                             relative inline-flex h-7 w-12 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2
-                                            ${mutation.isPending ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
+                                        ${(mutation.isPending || isDisabledToggle) ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
                                             ${!isEnabled ? 'bg-slate-300 dark:bg-slate-600' : ''}
                                         `}
                                         style={{ backgroundColor: isEnabled ? localColor : undefined }} // Dynamic Toggle Color
@@ -226,41 +278,7 @@ export default function ModuleConfigPage() {
                             </div>
                         );
                     })}
-                    <div className="space-y-1.5">
-                        <label className="block text-sm font-medium text-brand-900 dark:text-brand-100">
-                            Business Model
-                        </label>
-                        <div className="relative">
-                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                            <FontAwesomeIcon icon={faBriefcase} className="text-brand-400" />
-                            </div>
-
-                            <select
-                            name="business_model"
-                            value={config.food_delivery_model}
-                            onChange={(e) => {
-                                const updatedConfig = { ...config, food_delivery_model: e.target.value };
-                                mutation.mutate(updatedConfig);
-                            }}
-                            className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-brand-900/50 
-                                        border border-brand-200 dark:border-brand-800 
-                                        text-brand-900 dark:text-brand-50 
-                                        rounded-xl focus:ring-2 focus:ring-brand-600 focus:border-transparent 
-                                        transition-all outline-none appearance-none cursor-pointer"
-                            >
-                            <option value="" disabled>Select Model</option>
-                            <option value="market_place" className="dark:bg-brand-900">Marketplace</option>
-                            <option value="inventory" className="dark:bg-brand-900">Inventory</option>
-                            </select>
-
-                            {/* Custom Arrow Icon (Select tags hide the default arrow when using appearance-none) */}
-                            <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
-                            <svg className="h-4 w-4 text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-                            </svg>
-                            </div>
-                        </div>
-                    </div>
+                    
                     <div className="space-y-1.5">
                         <label className="block text-sm font-medium text-brand-900 dark:text-brand-100">
                             Payment Gateway

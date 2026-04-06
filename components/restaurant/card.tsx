@@ -24,7 +24,8 @@ export const RestaurantCard = ({ restaurant }: { restaurant: Restaurant }) => {
     }
   };
   const path = usePathname()
-  const route = path.includes('admin') ? 'admin' : 'seller' 
+  const route = path.split('/')[1]
+  const showToggleButton = route === 'store_manager'
   const queryClient = useQueryClient()
 
   const openToggleMutation = useMutation({
@@ -33,12 +34,25 @@ export const RestaurantCard = ({ restaurant }: { restaurant: Restaurant }) => {
       return res.data
     },
     onSuccess: (data) => {
-      queryClient.invalidateQueries({queryKey: ['sellerRestaurants']})
+      queryClient.invalidateQueries({queryKey: ['storeManagerRestaurants']})
     },
     onError: (error) => {
       toast.error("Failed to toggle restaurant status")
     }
   })
+  const getBadgeColor = (status: string) => {
+    const baseStyle = "px-2 py-1 rounded-md text-[10px] font-semibold uppercase tracking-wider whitespace-nowrap border";
+    switch (status.toLowerCase()) {
+      case 'proprietary_outlet':
+        return <span className={`${baseStyle} bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-400 dark:border-blue-800`}>Owned</span>
+      case 'licensed_franchise':
+        return <span className={`${baseStyle} bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-900/30 dark:text-purple-400 dark:border-purple-800`}>Franchise</span>
+      case 'external_merchant':
+        return <span className={`${baseStyle} bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-900/30 dark:text-teal-400 dark:border-teal-800`}>External</span>
+      default:
+        return <span className={`${baseStyle} bg-gray-50 text-gray-700 border-gray-200 dark:bg-gray-900/30 dark:text-gray-400 dark:border-gray-800`}>{status.replace(/_/g, ' ')}</span>
+    }
+  }
   return (
     <div className="group relative w-80 flex flex-col bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden">
       
@@ -71,17 +85,21 @@ export const RestaurantCard = ({ restaurant }: { restaurant: Restaurant }) => {
             </div>
           </div>
           
-          {/* Open/Closed Indicator */}
-          <div className={`flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-md border
-            ${restaurant.is_open 
-              ? 'bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-400 dark:border-green-800' 
-              : 'bg-gray-100 text-gray-500 border-gray-200 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700'
-            }`}
-          >
-            {/* <Clock size={12} />
-            {restaurant.is_open ? 'Open' : 'Closed'} */}
-            Open <Switch checked={restaurant.is_open} onCheckedChange={() => openToggleMutation.mutate()} className="pointer-events-auto" />
-          </div>
+          {showToggleButton &&
+            <div className={`flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-md border
+              ${restaurant.is_open 
+                ? 'bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-400 dark:border-green-800' 
+                : 'bg-gray-100 text-gray-500 border-gray-200 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700'
+              }`}
+            >
+              Open <Switch checked={restaurant.is_open} onCheckedChange={() => openToggleMutation.mutate()} className="pointer-events-auto" />
+            </div>
+          }
+          {route === 'admin' && restaurant.business_type && (
+            <div className="flex items-center gap-1 text-[10px]">
+              {getBadgeColor(restaurant.business_type)}
+            </div>
+          )}
         </div>
 
         {/* Description */}

@@ -2,10 +2,11 @@ import React from 'react'
 import { UploadCloud, FileText, ExternalLink, Trash2, Loader2 } from 'lucide-react';
 import { FormInput } from '../formInput';
 import { faIdBadge, faIdCard, faRupeeSign, faTimes } from '@fortawesome/free-solid-svg-icons';
-import { RestaurantForm } from '@/types/restaurant';
+import { RestaurantForm } from '@/forms/restaurant';
+import { z } from 'zod';
 import { uploadFile } from '@/lib/uploadFile';
 
-function AdditionalDetails({ formDetails, setFormDetails }: { formDetails: RestaurantForm; setFormDetails: React.Dispatch<React.SetStateAction<any>> }) {
+function AdditionalDetails({ formDetails, setFormDetails }: { formDetails: z.infer<typeof RestaurantForm>; setFormDetails: React.Dispatch<React.SetStateAction<z.infer<typeof RestaurantForm>>> }) {
     const [isFileUploading, setIsFileUploading] = React.useState<{ [key: string]: boolean }>({ fssai_certificate: false });
 
     const handleChange = (key: any, val: any) => {

@@ -1,5 +1,6 @@
 'use client'
-import { RestaurantForm } from '@/types/restaurant'
+import { RestaurantForm } from '@/forms/restaurant'
+import { z } from 'zod'
 import React, { useState, useEffect } from 'react'
 import { FormInput } from '../formInput'
 import { faUser, faIdCard, faUniversity, faCodeBranch, faBuilding, faWallet, faMobileAlt, faPercent } from '@fortawesome/free-solid-svg-icons'
@@ -9,8 +10,8 @@ function BankDetails({
     formDetails, 
     setFormDetails 
 }: { 
-    formDetails: RestaurantForm, 
-    setFormDetails: React.Dispatch<React.SetStateAction<RestaurantForm>> 
+    formDetails: z.infer<typeof RestaurantForm>, 
+    setFormDetails: React.Dispatch<React.SetStateAction<z.infer<typeof RestaurantForm>>> 
 }) {
     const [role, setRole] = useState('');
 

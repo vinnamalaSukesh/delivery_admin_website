@@ -10,7 +10,6 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEdit } from "@fortawesome/free-solid-svg-icons";
 import dynamic from "next/dynamic";
 import { Switch } from "@/components/ui/switch";
-import Staff from "./staff";
 import Orders from "./orders";
 import Reviews from "./reviews";
 import { useRouter } from "next/navigation";
@@ -56,7 +55,7 @@ function RestaurantDetailPage() {
   const queryClient = useQueryClient();
   const [edit, setEdit] = useState(false);
   const [role, setRole] = useState('');
-  const [tab, setTab] = useState<'menu' | 'orders' | 'reviews' | 'gallery' | 'staff'>('menu');
+  const [tab, setTab] = useState<'menu' | 'orders' | 'reviews' | 'gallery'>('menu');
   const router = useRouter();
   const searchParams = useSearchParams();
   
@@ -205,13 +204,6 @@ function RestaurantDetailPage() {
               <button className="bg-yellow-700 p-2 rounded-md" onClick={() => setEdit(!edit)}>
                 <FontAwesomeIcon icon={faEdit}/> Edit details
               </button>
-              {role === 'seller' && (
-                <div className="flex items-center p-1 rounded-full bg-white/10 border border-white/20">
-                    <Switch checked={restaurant?.is_open || false}
-                        onCheckedChange={(checked) => { setIsOpen(checked); updateOpenStatusMutation.mutate(checked); }}
-                    />
-                    <span className="ml-3 text-sm font-medium text-brand-700 dark:text-brand-300">Restaurant Open</span>
-                </div>)}
             </div>
           </div>
         </div>
@@ -346,7 +338,7 @@ function RestaurantDetailPage() {
 
         <div className="flex items-center justify-start my-8">
           <div className="p-1 bg-gray-100 dark:bg-slate-800 rounded-xl inline-flex shadow-inner">
-            {['Menu', 'Orders', 'Reviews', 'Gallery', 'Staff'].map((section) => (
+            {['Orders', 'Reviews', 'Gallery'].map((section) => (
               <button 
                 key={section}
                 onClick={() => router.push(`/seller/restaurants/${id}?tab=${section.toLowerCase()}`)} 
@@ -365,8 +357,7 @@ function RestaurantDetailPage() {
           </div>
         </div>
 
-        {tab === 'menu' ? <MenuSection restaurant_id={restaurant.restaurant_id} status={restaurant.status}/>
-        :tab === 'orders' ? <Orders />
+        {tab === 'orders' ? <Orders />
         :tab === 'reviews' ? <Reviews />
         :tab === 'gallery' ?
         <div className="mt-6 mb-12 bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 p-6">
@@ -377,7 +368,6 @@ function RestaurantDetailPage() {
             <ImageSection title="Kitchen" images={restaurant.kitchen_images} />
           </div>
         </div>
-        :tab === 'staff' ? <Staff/>
         : null
         }
       </div>

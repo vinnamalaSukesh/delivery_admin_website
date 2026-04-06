@@ -1,6 +1,9 @@
 import { z } from "zod";
 
 export const RestaurantForm = z.object({
+    user_id: z.string().optional(),
+    store_manager_id: z.string().optional(),
+    business_type: z.string().min(1, "Business type is required"),
     name: z.string().min(1, "Restaurant name is required"),
     description: z.string().min(1, "Description is required"),
     contact_no: z.string().min(1, "Contact number is required"),
@@ -45,20 +48,11 @@ export const RestaurantForm = z.object({
       description: z.string().min(1, "Table description is required"),
       booking_charges: z.number().min(0, "Booking charges are required"),
     })),
-    account_holder_name: z.string().min(1, "Account holder name is required"),
-    account_number: z.string().min(1, "Account number is required"),
-    bank_name: z.string().min(1, "Bank name is required"),
-    branch_name: z.string().min(1, "Branch name is required"),
-    ifsc_code: z.string().min(1, "IFSC code is required"),
-    account_type: z.string().min(1, "Account type is required"),
-    upi_id: z.string().min(1, "UPI ID is required"),
     commission_rate: z.number().min(0, "Commission rate is required"),
+    franchise_fee: z.number().optional(),
     bank_verified: z.boolean().optional(),
     verified: z.boolean().optional(),
     age: z.number().min(18, "You must be 18+").optional(),
-
-    }).refine((data) =>  {
-        
 });
 
 export type TRestaurantForm = z.infer<typeof RestaurantForm>;

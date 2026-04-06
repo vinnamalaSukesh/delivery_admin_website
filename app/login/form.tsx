@@ -15,7 +15,7 @@ export default function LoginForm() {
 
     const [loginData, setLoginData] = useState({
         email: '',
-        pwd: ''
+        pwd: '123456'
     });
     const [signupData, setSignupData] = useState({
     name: "",
@@ -38,8 +38,9 @@ export default function LoginForm() {
       case "admin":
         return "/admin/dashboard";
       case "seller":
-      case "store_manager":
         return "/seller/dashboard";
+      case "store_manager":
+        return "/store_manager/dashboard";
       case "super_admin":
         return "/super_admin/dashboard";
       default:

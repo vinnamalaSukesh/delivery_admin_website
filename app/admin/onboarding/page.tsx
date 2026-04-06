@@ -6,24 +6,22 @@ const BasicInfo = dynamic(() => import('../../../components/restaurantForm/basic
 const Location = dynamic(() => import('../../../components/restaurantForm/location'))
 const AdditionalDetails = dynamic(() => import('../../../components/restaurantForm/additionalDetails'))
 const Gallery = dynamic(() => import('../../../components/restaurantForm/Gallery'))
-const BankDetails = dynamic(() => import('@/components/restaurantForm/bankDetails'))
 const Tables = dynamic(() => import('@/components/restaurantForm/tables'));
 
 import { Check, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import api from '@/components/request';
-import {RestaurantForm, TRestaurantForm} from '@/forms/restaurant';
-const STEPS = [ 'Authentication' ,'Basic Info', 'Location & Hours', 'Additional Details', 'Gallery', 'Payments', 'Tables for Booking' ];
+import { RestaurantForm } from '@/forms/restaurant';
+import { z } from 'zod';
 
 function Page() {
-  const [tab, setTab] = useState(0);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const progress = ((tab + 1) / STEPS.length) * 100;
-  const router = useRouter();
-  
-  const [authForm, setAuthForm] = useState({ user_id: '', phone: '0123456789', name: '', email: '', password: '' }) 
-  const [formDetails, setFormDetails] = useState<TRestaurantForm>({
+  const [authForm, setAuthForm] = useState({ user_id: '', phone: '3333333333', name: '', email: '', password: '' }) 
+  const [formDetails, setFormDetails] = useState<z.infer<typeof RestaurantForm>>({
+    user_id: '',
+    store_manager_id: '',
+    business_type: "external_merchant",
+    franchise_fee: 0,
     name: "Coastal Curries - Mangalorean Flavors",
     description: "Bringing the taste of the Karavali coast to the city. Famous for our Ghee Roast, Neer Dosa, and authentic seafood preparations using fresh coconut and local spices.",
     cuisine_types: ["South Indian", "Mangalorean", "Seafood", "Coastal"],
@@ -73,31 +71,27 @@ function Page() {
 
     tables_for_booking: [], // No table booking for this one
 
-    account_holder_name: "Coastal Curries Food & Beverages",
-    account_number: "50200012345678",
-    bank_name: "Axis Bank",
-    branch_name: "HSR Layout Branch",
-    ifsc_code: "UTIB0000456",
-    account_type: "current",
-    upi_id: "coastalcurries@okaxis",
-    bank_verified: true,
-
     commission_rate: 12,
     verified: true,
   });
 
+  const steps = [ 'Business Setup' ,'Basic Info', 'Location & Hours', 'Additional Details', 'Gallery', 'Tables for Booking' ];
+
+  const [tab, setTab] = useState(0);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const progress = ((tab + 1) / steps.length) * 100;
+  const router = useRouter();
+
   useEffect(() => {
     localStorage.getItem('formDetails') && setFormDetails(JSON.parse(localStorage.getItem('formDetails') || '{}'));
-    localStorage.getItem('authForm') && setAuthForm(JSON.parse(localStorage.getItem('authForm') || '{}'));
   }, []);
   
   useEffect(() => {
     localStorage.setItem('formDetails', JSON.stringify(formDetails));
-    localStorage.setItem('authForm', JSON.stringify(authForm));
   }, [formDetails, authForm]);
 
   const handleNext = () => {
-    if (tab < STEPS.length - 1) setTab(tab + 1);
+    if (tab < steps.length - 1) setTab(tab + 1);
   };
 
   const handleBack = () => {
@@ -105,7 +99,7 @@ function Page() {
   };
 
   const registerMutation = useMutation({
-    mutationFn: async (payload: TRestaurantForm) => {
+    mutationFn: async (payload: z.infer<typeof RestaurantForm>) => {
       const response = await api.post('/food/restaurant/register', payload);
       return response
     },
@@ -120,9 +114,8 @@ function Page() {
 
   const handleSubmit = async () => {
     setIsSubmitting(true);
-    const payload = {
+    const payload: z.infer<typeof RestaurantForm> = {
       ...formDetails,
-      user_id: authForm.user_id
     }
     registerMutation.mutate(payload)
   }
@@ -141,7 +134,7 @@ function Page() {
       </div>
 
       <div className="flex border-b border-gray-200 dark:border-gray-700 overflow-x-auto no-scrollbar mb-8">
-        {STEPS.map((step, index) => (
+        {steps.map((step, index) => (
           <button
             key={index}
             onClick={() => setTab(index)}
@@ -161,13 +154,52 @@ function Page() {
         ))}
       </div>
 
-      {tab === 0 ? <AuthDetails formDetails={authForm} setFormDetails={setAuthForm} />
-      :tab === 1 ? <BasicInfo formDetails={formDetails} setFormDetails={setFormDetails} /> 
-      :tab === 2 ? <Location formDetails={formDetails} setFormDetails={setFormDetails} /> 
-      :tab === 3 ? <AdditionalDetails formDetails={formDetails} setFormDetails={setFormDetails} /> 
-      :tab === 4 ? <Gallery formDetails={formDetails} setFormDetails={setFormDetails} />
-      :tab === 5 ? <BankDetails formDetails={formDetails} setFormDetails={setFormDetails} /> 
-      :tab === 6 ? <Tables formDetails={formDetails} setFormDetails={setFormDetails} />
+      {steps[tab] === 'Business Setup' ? (
+        <div className="space-y-6">
+          <div className="bg-white dark:bg-gray-900 p-6 rounded-xl border border-gray-100 dark:border-gray-800 shadow-sm">
+            <h2 className="text-xl font-bold mb-4">Business Setup</h2>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  Select Business Type
+                </label>
+                <select
+                  value={formDetails.business_type}
+                  onChange={(e) => setFormDetails({...formDetails, business_type: e.target.value as any})}
+                  className="w-full px-4 py-2 border border-gray-200 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-800 focus:ring-2 focus:ring-brand-500"
+                >
+                  <option value="external_merchant">External Merchant</option>
+                  <option value="proprietary_outlet">Proprietary Outlet</option>
+                  <option value="licensed_franchise">Licensed Franchise</option>
+                </select>
+              </div>
+              {formDetails.business_type === 'licensed_franchise' && (
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    Franchise Fee (₹)
+                  </label>
+                  <input
+                    type="number"
+                    value={formDetails.franchise_fee || ''}
+                    onChange={(e) => setFormDetails({...formDetails, franchise_fee: Number(e.target.value)})}
+                    className="w-full px-4 py-2 border border-gray-200 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-800 focus:ring-2 focus:ring-brand-500"
+                    placeholder="Enter franchise fee"
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+          <AuthDetails 
+            formDetails={formDetails} 
+            setFormDetails={setFormDetails} 
+            type={formDetails.business_type === 'proprietary_outlet' ? 'store_manager' : 'seller'} 
+          />
+        </div>
+      ) : steps[tab] === 'Basic Info' ? <BasicInfo formDetails={formDetails} setFormDetails={setFormDetails} /> 
+      : steps[tab] === 'Location & Hours' ? <Location formDetails={formDetails} setFormDetails={setFormDetails} /> 
+      : steps[tab] === 'Additional Details' ? <AdditionalDetails formDetails={formDetails} setFormDetails={setFormDetails} /> 
+      : steps[tab] === 'Gallery' ? <Gallery formDetails={formDetails} setFormDetails={setFormDetails} />
+      : steps[tab] === 'Tables for Booking' ? <Tables formDetails={formDetails} setFormDetails={setFormDetails} />
       : null}
 
       <div className="mt-10 flex items-center justify-between bg-white dark:bg-gray-900 p-4 rounded-xl border border-gray-100 dark:border-gray-800 shadow-lg">
@@ -185,10 +217,10 @@ function Page() {
         </button>
 
         <div className="hidden md:block text-sm text-gray-400 font-medium">
-          Step {tab + 1} of {STEPS.length}: {STEPS[tab]}
+          Step {tab + 1} of {steps.length}: {steps[tab]}
         </div>
 
-        {tab === STEPS.length - 1 ? (
+        {tab === steps.length - 1 ? (
           <button
             onClick={handleSubmit}
             disabled={isSubmitting}

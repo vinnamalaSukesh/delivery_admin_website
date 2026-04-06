@@ -1,12 +1,14 @@
 'use client';
 import { uploadFile } from '@/lib/uploadFile';
-import { RestaurantForm, TableForBooking } from '@/types/restaurant'
+import { RestaurantForm } from '@/forms/restaurant'
+import { TableForBooking } from '@/types/restaurant'
+import { z } from 'zod'
 import { useState, useEffect } from 'react'
 import { Trash2, Plus, Image as ImageIcon, X, Users, DollarSign, Tag } from 'lucide-react';
 import { Switch } from '../ui/switch';
 import { useConfigStore } from '@/store/config';
 
-function Tables({ formDetails, setFormDetails }: { formDetails: RestaurantForm, setFormDetails: React.Dispatch<React.SetStateAction<RestaurantForm>> }) {
+function Tables({ formDetails, setFormDetails }: { formDetails: z.infer<typeof RestaurantForm>, setFormDetails: React.Dispatch<React.SetStateAction<z.infer<typeof RestaurantForm>>> }) {
     const [isFileUploading, setIsFileUploading] = useState<{ [key: string]: boolean }>({ images: false });
     const { config } = useConfigStore()
     const [role, setRole] = useState('');
