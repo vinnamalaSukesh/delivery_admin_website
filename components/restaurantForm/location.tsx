@@ -28,16 +28,6 @@ function Location({ formDetails, setFormDetails }: { formDetails: any; setFormDe
             : [...currentDays, day];
         handleChange("operating_days", newDays);
     };
-    const { data: regions } = useQuery({
-        queryKey: ['regions'],
-        queryFn: async () => {
-            const res = await api.get(`/admin/regions/${user?._id}`);
-            if(res.status === 200){
-                return res.data;
-            }
-            return [];
-        },
-    })
     return (
         <div className="space-y-10">
             {/* --- SECTION 1: PHYSICAL ADDRESS --- */}
@@ -84,16 +74,6 @@ function Location({ formDetails, setFormDetails }: { formDetails: any; setFormDe
                         placeholder="6-digit code"
                         onChange={(e) => handleChange("pincode", e.target.value)}
                     />
-                    {selectedRole === 'admin' &&<select
-                        className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 dark:bg-gray-800 dark:border-gray-700 dark:text-white"
-                        value={regions?.find((r: any) => r.id === formDetails.region_id)?.name || ''}
-                        onChange={(e) => handleChange("region_id", e.target.value)}
-                    >
-                        <option value="" disabled>Select Region</option>
-                        {regions && regions.map((region: any) => (
-                            <option key={region.id} value={region.id}>{region.name}</option>
-                        ))}
-                    </select>}
                 </div>
             </div>
 

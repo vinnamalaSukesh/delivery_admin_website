@@ -2,7 +2,7 @@
 
 import api from '@/components/request';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import {  ShoppingBag, CalendarCheck, Loader2, AlertCircle, Palette, Check, CreditCard, Mail, Phone, MessageCircle, Globe, Clock, Youtube, Instagram, Facebook, Settings2, DollarSign, MapPin, Twitter, Truck, ShoppingBasket, Pill, UploadCloud } from 'lucide-react';
+import {  ShoppingBag, CalendarCheck, Loader2, AlertCircle, Palette, Check, CreditCard, Mail, Phone, MessageCircle, Globe, Clock, Youtube, Instagram, Facebook, Settings2, DollarSign, MapPin, Twitter, Truck, ShoppingBasket, Pill, UploadCloud, Server, Database } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useConfigStore } from '../../../store/config';
 import { Modules } from '@/types/config';
@@ -538,7 +538,130 @@ export default function ModuleConfigPage() {
                 </div>
             </section>
 
-            {/* --- SECTION 6: ADVANCED SETTINGS --- */}
+            {/* --- SECTION 6: SERVER CONFIGURATION (Redis & Celery) --- */}
+            <section className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 shadow-sm">
+                <div className="flex items-start gap-4 mb-6">
+                    <div className="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 text-cyan-500">
+                        <Server size={24} />
+                    </div>
+                    <div>
+                        <h3 className="font-bold text-slate-800 dark:text-slate-200 text-lg">Server Configuration</h3>
+                        <p className="text-sm text-slate-500 dark:text-slate-400">
+                            Configure Redis cache and Celery worker settings. Default is localhost for easy setup.
+                        </p>
+                    </div>
+                </div>
+
+                <div className="space-y-6">
+                    {/* Redis Configuration */}
+                    <div className="border-b border-slate-200 dark:border-slate-700 pb-6">
+                        <div className="flex items-center gap-2 mb-4">
+                            <Database className="text-red-500" size={20} />
+                            <h4 className="font-semibold text-slate-800 dark:text-slate-200">Redis Cache</h4>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                            <div className="space-y-2">
+                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                    Redis Location
+                                </label>
+                                <select
+                                    value={config.redis_location || 'localhost'}
+                                    onChange={(e) => handleInputChange('redis_location', e.target.value)}
+                                    className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                >
+                                    <option value="localhost">Localhost</option>
+                                    <option value="docker">Docker</option>
+                                    <option value="external">External Server</option>
+                                </select>
+                            </div>
+                            <div className="space-y-2">
+                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                    Redis Host
+                                </label>
+                                <input
+                                    type="text"
+                                    value={config.redis_host || 'localhost'}
+                                    onChange={(e) => handleInputChange('redis_host', e.target.value)}
+                                    onBlur={(e) => handleInputChange('redis_host', e.target.value)}
+                                    placeholder="localhost"
+                                    className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                    Redis Port
+                                </label>
+                                <input
+                                    type="number"
+                                    value={config.redis_port || 6379}
+                                    onChange={(e) => handleInputChange('redis_port', parseInt(e.target.value) || 6379)}
+                                    onBlur={(e) => handleInputChange('redis_port', parseInt(e.target.value) || 6379)}
+                                    placeholder="6379"
+                                    className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                    Redis Password (Optional)
+                                </label>
+                                <input
+                                    type="password"
+                                    value={config.redis_password || ''}
+                                    onChange={(e) => handleInputChange('redis_password', e.target.value)}
+                                    onBlur={(e) => handleInputChange('redis_password', e.target.value)}
+                                    placeholder="Leave empty if none"
+                                    className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Celery Configuration */}
+                    <div>
+                        <div className="flex items-center gap-2 mb-4">
+                            <Settings2 className="text-green-500" size={20} />
+                            <h4 className="font-semibold text-slate-800 dark:text-slate-200">Celery Worker</h4>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                    Celery Location
+                                </label>
+                                <select
+                                    value={config.celery_location || 'localhost'}
+                                    onChange={(e) => handleInputChange('celery_location', e.target.value)}
+                                    className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                >
+                                    <option value="localhost">Localhost (Manual)</option>
+                                    <option value="docker">Docker Container</option>
+                                    <option value="external">External Server</option>
+                                </select>
+                            </div>
+                            <div className="space-y-2">
+                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                    Custom Broker URL (Optional)
+                                </label>
+                                <input
+                                    type="text"
+                                    value={config.celery_broker_url || ''}
+                                    onChange={(e) => handleInputChange('celery_broker_url', e.target.value)}
+                                    onBlur={(e) => handleInputChange('celery_broker_url', e.target.value)}
+                                    placeholder="redis://host:port/0"
+                                    disabled={config.celery_location !== 'external'}
+                                    className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+                                />
+                            </div>
+                        </div>
+                        <div className="mt-4 p-4 bg-cyan-50 dark:bg-cyan-900/20 border border-cyan-200 dark:border-cyan-800 rounded-xl">
+                            <p className="text-sm text-cyan-800 dark:text-cyan-200">
+                                <strong>Note:</strong> After changing these settings, restart your Celery worker and beat processes for changes to take effect.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* --- SECTION 7: ADVANCED SETTINGS --- */}
             <section className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 shadow-sm">
                 <div className="flex items-start gap-4 mb-6">
                     <div className="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 text-orange-500">
