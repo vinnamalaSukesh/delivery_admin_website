@@ -1,9 +1,12 @@
 export interface Region {
+  id?: string
   name: string
   code: string
   pincodes: string[]
   admins: string[]
   is_active: boolean
+  h3_indices: string[]
+  resolution: number
 }
 
 export interface AdminUser {

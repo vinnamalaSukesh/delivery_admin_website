@@ -3,8 +3,16 @@
 import React, { useState } from "react";
 import api from "@/components/request";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
 // --- TypeScript Enums (Mirroring Python Enums) ---
+
+export enum CouponType {
+  REGION_SPECIFIC = "REGION_SPECIFIC",
+  CATEGORY_SPECIFIC = "CATEGORY_SPECIFIC",
+  USER_SPECIFIC = "USER_SPECIFIC",
+  ITEM_SPECIFIC = "ITEM_SPECIFIC",
+}
 
 export enum DiscountType {
   PERCENTAGE = "PERCENTAGE",
@@ -43,6 +51,7 @@ export enum UserSegments {
 
 export interface CouponPayload {
   code: string;
+  type: CouponType;
   discount_type: DiscountType;
   discount_value: number;
   min_order_value: number;
@@ -53,7 +62,6 @@ export interface CouponPayload {
   total_usage_limit: number;
   is_active: boolean;
   applicable_item_categories?: string[] | null;
-  applicable_restaurants?: string[] | null;
   applicable_regions?: string[] | null;
   applicable_item_types?: ItemTypes[] | null;
   user_segments?: UserSegments[] | null;
@@ -137,7 +145,7 @@ export default function CouponsPage() {
   } = useQuery<Coupon[]>({
     queryKey: ["coupons"],
     queryFn: async () => {
-      const response = await api.get("/coupons");
+      const response = await api.post("/coupons/available", {});
       return response.data;
     },
   });
@@ -160,8 +168,11 @@ export default function CouponsPage() {
     },
   });
 
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  
   const [formData, setFormData] = useState<CouponPayload>({
     code: "SUMMER20",
+    type: CouponType.USER_SPECIFIC,
     discount_type: DiscountType.PERCENTAGE,
     discount_value: 20,
     min_order_value: 100,
@@ -196,7 +207,8 @@ export default function CouponsPage() {
         applicable_item_types: [],
         user_segments: [],
       });
-      alert("Coupon created successfully!");
+      setIsModalOpen(false);
+      toast.success("Coupon created successfully!");
     },
     onError: (error) => {
       console.error("Error creating coupon:", error);
@@ -215,7 +227,19 @@ export default function CouponsPage() {
         ? (e.target as HTMLInputElement).checked
         : value;
 
-    setFormData((prev) => ({ ...prev, [name]: parsedValue }));
+    // If coupon type changes, clear applicable fields
+    if (name === "type") {
+      setFormData((prev) => ({ 
+        ...prev, 
+        type: value as CouponType,
+        applicable_item_categories: [],
+        applicable_regions: [],
+        applicable_item_types: [],
+        user_segments: []
+      }));
+    } else {
+      setFormData((prev) => ({ ...prev, [name]: parsedValue }));
+    }
   };
 
   const handleCustomMultiSelectChange = (name: string, values: string[]) => {
@@ -243,12 +267,35 @@ export default function CouponsPage() {
 
   return (
     <div className="p-6">
-      <h1 className="text-2xl font-bold mb-6 text-brand-900 dark:text-brand-100">Coupons Management</h1>
+      <div className="flex justify-between items-center mb-6">
+        <h1 className="text-2xl font-bold text-brand-900 dark:text-brand-100">Coupons Management</h1>
+        <button
+          onClick={() => setIsModalOpen(true)}
+          className="bg-brand-600 text-white px-4 py-2 rounded hover:bg-brand-700 dark:bg-brand-600 dark:hover:bg-brand-500 transition-colors flex items-center gap-2"
+        >
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+          </svg>
+          Add New Coupon
+        </button>
+      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Create Coupon Form */}
-        <div className="bg-white dark:bg-slate-800 p-6 rounded-lg shadow-sm border border-slate-200 dark:border-slate-700 col-span-1 h-fit">
-          <h2 className="text-xl font-semibold mb-4 text-brand-800 dark:text-brand-200">Create New Coupon</h2>
+      {/* Modal */}
+      {isModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80" onClick={() => setIsModalOpen(false)}>
+          <div className="bg-white dark:bg-slate-800 rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto m-4" onClick={(e) => e.stopPropagation()}>
+            <div className="sticky top-0 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-6 py-4 flex justify-between items-center">
+              <h2 className="text-xl font-semibold text-brand-800 dark:text-brand-200">Create New Coupon</h2>
+              <button
+                onClick={() => setIsModalOpen(false)}
+                className="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <div className="p-6">
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div>
               <label className="block text-sm font-medium mb-1 text-slate-700 dark:text-slate-300">Code</label>
@@ -261,9 +308,27 @@ export default function CouponsPage() {
                 required
               />
             </div>
+            
+            <div>
+              <label className="block text-sm font-medium mb-1 text-slate-700 dark:text-slate-300">Coupon Type</label>
+              <select
+                name="type"
+                value={formData.type}
+                onChange={handleInputChange}
+                className="w-full border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white rounded p-2 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition-colors"
+                required
+              >
+                {Object.values(CouponType).map((type) => (
+                  <option key={type} value={type}>
+                    {type.replace(/_/g, " ")}
+                  </option>
+                ))}
+              </select>
+            </div>
+            
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium mb-1 text-slate-700 dark:text-slate-300">Type</label>
+                <label className="block text-sm font-medium mb-1 text-slate-700 dark:text-slate-300">Discount Type</label>
                 <select
                   name="discount_type"
                   value={formData.discount_type}
@@ -278,7 +343,7 @@ export default function CouponsPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1 text-slate-700 dark:text-slate-300">Value</label>
+                <label className="block text-sm font-medium mb-1 text-slate-700 dark:text-slate-300">Discount Value</label>
                 <input
                   type="number"
                   name="discount_value"
@@ -289,6 +354,7 @@ export default function CouponsPage() {
                 />
               </div>
             </div>
+            
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium mb-1 text-slate-700 dark:text-slate-300">Min Order</label>
@@ -311,6 +377,7 @@ export default function CouponsPage() {
                 />
               </div>
             </div>
+            
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium mb-1 text-slate-700 dark:text-slate-300">Start Date</label>
@@ -335,6 +402,32 @@ export default function CouponsPage() {
                 />
               </div>
             </div>
+            
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium mb-1 text-slate-700 dark:text-slate-300">Usage Limit Per User</label>
+                <input
+                  type="number"
+                  name="usage_limit_per_user"
+                  value={formData.usage_limit_per_user}
+                  onChange={handleInputChange}
+                  className="w-full border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white rounded p-2 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition-colors"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1 text-slate-700 dark:text-slate-300">Total Usage Limit</label>
+                <input
+                  type="number"
+                  name="total_usage_limit"
+                  value={formData.total_usage_limit}
+                  onChange={handleInputChange}
+                  className="w-full border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white rounded p-2 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none transition-colors"
+                  required
+                />
+              </div>
+            </div>
+            
             <div className="flex items-center gap-2 mt-2">
               <input
                 type="checkbox"
@@ -351,49 +444,64 @@ export default function CouponsPage() {
 
             <hr className="my-2 border-slate-200 dark:border-slate-700" />
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <MultiSelectDropdown
-                label="Applicable Categories"
-                name="applicable_item_categories"
-                options={(categories || []).map((cat: any) => ({ value: cat._id || cat.id, label: cat.name }))}
-                selectedValues={formData.applicable_item_categories || []}
-                onChange={handleCustomMultiSelectChange}
-              />
-              <MultiSelectDropdown
-                label="Applicable Regions"
-                name="applicable_regions"
-                options={(regions || []).map((reg: any) => ({ value: reg._id || reg.id, label: reg.name }))}
-                selectedValues={formData.applicable_regions || []}
-                onChange={handleCustomMultiSelectChange}
-              />
-              <MultiSelectDropdown
-                label="Applicable Item Types"
-                name="applicable_item_types"
-                options={Object.values(ItemTypes).map((type) => ({ value: type, label: type }))}
-                selectedValues={formData.applicable_item_types || []}
-                onChange={handleCustomMultiSelectChange}
-              />
-              <MultiSelectDropdown
-                label="User Segments"
-                name="user_segments"
-                options={Object.values(UserSegments).map((seg) => ({ value: seg, label: seg.replace(/_/g, " ") }))}
-                selectedValues={formData.user_segments || []}
-                onChange={handleCustomMultiSelectChange}
-              />
+            {/* Conditional Fields Based on Coupon Type */}
+            <div className="grid grid-cols-1 gap-4">
+              {formData.type === CouponType.USER_SPECIFIC && (
+                <MultiSelectDropdown
+                  label="User Segments"
+                  name="user_segments"
+                  options={Object.values(UserSegments).map((seg) => ({ value: seg, label: seg.replace(/_/g, " ") }))}
+                  selectedValues={formData.user_segments || []}
+                  onChange={handleCustomMultiSelectChange}
+                />
+              )}
+              
+              {formData.type === CouponType.REGION_SPECIFIC && (
+                <MultiSelectDropdown
+                  label="Applicable Regions"
+                  name="applicable_regions"
+                  options={(regions || []).map((reg: any) => ({ value: reg._id || reg.id, label: reg.name }))}
+                  selectedValues={formData.applicable_regions || []}
+                  onChange={handleCustomMultiSelectChange}
+                />
+              )}
+              
+              {formData.type === CouponType.CATEGORY_SPECIFIC && (
+                <MultiSelectDropdown
+                  label="Applicable Categories"
+                  name="applicable_item_categories"
+                  options={(categories || []).map((cat: any) => ({ value: cat._id || cat.id, label: cat.name }))}
+                  selectedValues={formData.applicable_item_categories || []}
+                  onChange={handleCustomMultiSelectChange}
+                />
+              )}
+              
+              {formData.type === CouponType.ITEM_SPECIFIC && (
+                <MultiSelectDropdown
+                  label="Applicable Item Types"
+                  name="applicable_item_types"
+                  options={Object.values(ItemTypes).map((type) => ({ value: type, label: type }))}
+                  selectedValues={formData.applicable_item_types || []}
+                  onChange={handleCustomMultiSelectChange}
+                />
+              )}
             </div>
 
             <button
               type="submit"
               disabled={createCouponMutation.isPending}
-              className="mt-4 bg-brand-600 text-white py-2 px-4 rounded hover:bg-brand-700 dark:bg-brand-600 dark:hover:bg-brand-500 transition-colors disabled:opacity-50"
+              className="mt-4 bg-brand-600 text-white py-2 px-4 rounded hover:bg-brand-700 dark:bg-brand-600 dark:hover:bg-brand-500 transition-colors disabled:opacity-50 w-full"
             >
               {createCouponMutation.isPending ? "Creating..." : "Create Coupon"}
             </button>
           </form>
+            </div>
+          </div>
         </div>
+      )}
 
-        {/* Coupons List */}
-        <div className="bg-white dark:bg-slate-800 p-6 rounded-lg shadow-sm border border-slate-200 dark:border-slate-700 col-span-1 lg:col-span-2">
+      {/* Coupons List */}
+      <div className="bg-white dark:bg-slate-800 p-6 rounded-lg shadow-sm border border-slate-200 dark:border-slate-700">
           <h2 className="text-xl font-semibold mb-4 text-brand-800 dark:text-brand-200">Existing Coupons</h2>
           {isLoading ? (
             <p className="text-slate-600 dark:text-slate-400">Loading coupons...</p>
@@ -405,7 +513,8 @@ export default function CouponsPage() {
                 <thead>
                   <tr className="border-b border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200">
                     <th className="py-2 px-4">Code</th>
-                    <th className="py-2 px-4">Type</th>
+                    <th className="py-2 px-4">Coupon Type</th>
+                    <th className="py-2 px-4">Discount</th>
                     <th className="py-2 px-4">Value</th>
                     <th className="py-2 px-4">Min Order</th>
                     <th className="py-2 px-4">Active</th>
@@ -416,7 +525,8 @@ export default function CouponsPage() {
                   {coupons.map((c) => (
                     <tr key={c._id} className="border-b border-slate-100 dark:border-slate-700/50 hover:bg-slate-50 dark:hover:bg-slate-700/50 text-slate-700 dark:text-slate-300">
                       <td className="py-2 px-4 font-medium">{c.code}</td>
-                      <td className="py-2 px-4">{c.discount_type}</td>
+                      <td className="py-2 px-4 text-xs">{c.type?.replace(/_/g, " ") || "N/A"}</td>
+                      <td className="py-2 px-4 text-xs">{c.discount_type}</td>
                       <td className="py-2 px-4">
                         {c.discount_type === DiscountType.PERCENTAGE
                           ? `${c.discount_value}%`
@@ -444,7 +554,6 @@ export default function CouponsPage() {
             <p className="text-slate-500 dark:text-slate-400">No coupons found.</p>
           )}
         </div>
-      </div>
     </div>
   );
 }
