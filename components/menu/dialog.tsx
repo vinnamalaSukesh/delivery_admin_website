@@ -376,7 +376,7 @@ export default function ProductDialog({ onClose, restaurant_id, item, mode }: { 
                 is_veg: res.data.is_veg,
                 is_contains_egg: res.data.is_contains_egg,
                 spice_level: res.data.spice_level,
-                images: res.data.images,
+                images: [],
                 is_available: res.data.is_available,
                 available_days: res.data.available_days || [],
                 available_times: res.data.available_times || [],

@@ -162,18 +162,27 @@ const MenuCard = ({ item }: { item: any }) => {
     const mainImage = item.images && item.images.length > 0 ? item.images[0] : null;
     const [openMenuDialog, setOpenMenuDialog] = useState(false)
     const [showDeleteModal, setShowDeleteModal] = useState(false)
+    const [selectedEditItem, setSelectedEditItem] = useState<any | null>(null)
+    const [isEditLoading, setIsEditLoading] = useState(false)
 
-    const prices = item.variants?.map((v: any) => v.price) || [];
+    const itemId = item.id || item._id;
+    const restaurantId = item.restaurant_id || item?.restaurant?.id || item?.restaurant?.ref?.id;
+    const variantCount = Array.isArray(item.variants)
+        ? item.variants.length
+        : (typeof item.variants === 'number' ? item.variants : 0);
+
+    const prices = Array.isArray(item.variants)
+        ? item.variants
+            .map((v: any) => v.discount_price ?? v.price)
+            .filter((p: any) => typeof p === 'number')
+        : [];
     const minPrice = prices.length > 0 ? Math.min(...prices) : 0;
     const maxPrice = prices.length > 0 ? Math.max(...prices) : 0;
+    const fallbackPrice = typeof item.price === 'number' ? item.price : null;
 
     const toggleAvailability = useMutation({
         mutationFn: async (checked: boolean) => {
-            const payload = { ...item, is_available: checked };
-            if (payload.category && typeof payload.category === 'object') {
-                payload.category = payload.category._id || payload.category.id;
-            }
-            const res = await api.put(`/food/menu/${item._id}`, payload);
+            const res = await api.put(`/food/menu/${itemId}`, { is_available: checked });
             return res.data;
         },
         onSuccess: () => {
@@ -183,7 +192,7 @@ const MenuCard = ({ item }: { item: any }) => {
 
     const deleteMenuItem = useMutation({
         mutationFn: async () => {
-            const res = await api.delete(`/food/menu/${item._id}`);
+            const res = await api.delete(`/food/menu/${itemId}`);
             return res.data;
         },
         onSuccess: () => {
@@ -194,6 +203,30 @@ const MenuCard = ({ item }: { item: any }) => {
 
     const handleDelete = () => {
         setShowDeleteModal(true);
+    }
+
+    const handleOpenEdit = async () => {
+        if (!itemId) return;
+
+        setIsEditLoading(true);
+        try {
+            const res = await api.get(`/food/menu/menu/${itemId}`);
+            if (res.status === 200 && res.data) {
+                setSelectedEditItem({
+                    ...res.data,
+                    _id: res.data._id || res.data.id || itemId,
+                    id: res.data.id || res.data._id || itemId,
+                });
+            } else {
+                setSelectedEditItem(item);
+            }
+            setOpenMenuDialog(true);
+        } catch {
+            setSelectedEditItem(item);
+            setOpenMenuDialog(true);
+        } finally {
+            setIsEditLoading(false);
+        }
     }
 
     return (
@@ -217,11 +250,12 @@ const MenuCard = ({ item }: { item: any }) => {
                 )}
                 <div className="absolute top-2 right-2 flex gap-2 opacity-0 group-hover:opacity-100 transition-all duration-200">
                     <button 
-                        onClick={() => setOpenMenuDialog(true)}
+                        onClick={handleOpenEdit}
+                        disabled={isEditLoading}
                         className="p-2 bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm hover:bg-brand-600 hover:text-white text-gray-700 dark:text-gray-200 rounded-lg shadow-sm transition-all"
                         title="Edit"
                     >
-                        <Edit size={16} />
+                        {isEditLoading ? <Loader2 size={16} className="animate-spin" /> : <Edit size={16} />}
                     </button>
                     <button 
                         className="p-2 bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm hover:bg-red-600 hover:text-white text-red-500 rounded-lg shadow-sm transition-all"
@@ -257,11 +291,13 @@ const MenuCard = ({ item }: { item: any }) => {
                     </p>
                     <div className="flex items-center justify-between mt-4 pt-3 border-t border-gray-100 dark:border-gray-800">
                         <span className="text-xs font-medium text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-slate-900/50 px-2 py-1 rounded-md border border-gray-100 dark:border-gray-800">
-                            {prices.length} {prices.length === 1 ? 'Variant' : 'Variants'}
+                            {variantCount} {variantCount === 1 ? 'Variant' : 'Variants'}
                         </span>
                         <span className="text-base font-bold text-gray-900 dark:text-white">
                             {prices.length > 0 ? (
                                 minPrice === maxPrice ? `₹${minPrice}` : `₹${minPrice} - ₹${maxPrice}`
+                            ) : fallbackPrice !== null ? (
+                                `₹${fallbackPrice}`
                             ) : (
                                 <span className="text-gray-400 text-sm font-normal">--</span>
                             )}
@@ -294,7 +330,17 @@ const MenuCard = ({ item }: { item: any }) => {
                     </div>
                 </div>
             )}
-            {openMenuDialog && <ProductDialog restaurant_id={item.restaurant.id} item={item} mode="edit" onClose={() => setOpenMenuDialog(false)} />}
+            {openMenuDialog && restaurantId && (
+                <ProductDialog
+                    restaurant_id={restaurantId}
+                    item={selectedEditItem || item}
+                    mode="edit"
+                    onClose={() => {
+                        setOpenMenuDialog(false);
+                        setSelectedEditItem(null);
+                    }}
+                />
+            )}
         </div>
     )
 }
@@ -321,10 +367,10 @@ function Menu({restaurant_id, status}: { restaurant_id: string, status: string }
         isFetchingNextPage 
     } = useInfiniteQuery({
         queryKey: ['restaurant-menu', restaurant_id, filters],
-        queryFn: async ({ pageParam = 1 }) => {
+        queryFn: async ({ pageParam = 0 }) => {
             const res = await api.post(`/food/menu/${restaurant_id}`, {
                 ...filters,
-                page: pageParam,
+                offset: pageParam,
                 limit: 5
             });
             return res.data;
@@ -333,9 +379,9 @@ function Menu({restaurant_id, status}: { restaurant_id: string, status: string }
             if (!lastPage?.menu_items || lastPage.menu_items.length === 0) return undefined;
             const totalLoaded = allPages.reduce((sum, page) => sum + (page.menu_items?.length || 0), 0);
             if (totalLoaded >= lastPage.count) return undefined;
-            return allPages.length + 1;
+            return totalLoaded;
         },
-        initialPageParam: 1
+        initialPageParam: 0
     })
 
     const menu = useMemo(() => {
@@ -375,7 +421,7 @@ function Menu({restaurant_id, status}: { restaurant_id: string, status: string }
                 <MenuFilters filters={filters} setFilters={setFilters} />
                 <div className="flex flex-wrap items-start justify-start gap-6">
                     {menu?.map((item: any, index: number) => (
-                        <MenuCard key={item._id || index} item={item} />
+                        <MenuCard key={item.id || item._id || index} item={item} />
                     ))}
                 </div>
                 

@@ -42,10 +42,24 @@ export default function RegionsPage() {
   const [selectionMode, setSelectionMode] = useState<'add' | 'remove'>('add');
   const mapRef = useRef<L.Map | null>(null);
   const [formData, setFormData] = useState({ name: '', code: '', admins: [] as string[], is_active: true });
+  const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
 
   // -- API DATA --
   const { data: admins } = useQuery({ queryKey: ['admins'], queryFn: () => api.get('/admin/admins').then(res => res.data) })
   const { data: regions } = useQuery({ queryKey: ['regions'], queryFn: () => api.get('/admin/regions').then(res => res.data) })
+
+  useEffect(() => {
+    if ("geolocation" in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setUserLocation([position.coords.latitude, position.coords.longitude]);
+        },
+        (error) => {
+          console.error("Error getting user location:", error);
+        }
+      );
+    }
+  }, []);
 
   function MapClickHandler() {
     const map = useMap();
@@ -493,6 +507,17 @@ export default function RegionsPage() {
       iconAnchor: [0, 0]
     });
   };
+
+  const currentLocationIcon = L.divIcon({
+    className: 'current-location-icon',
+    html: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#ef4444" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 32px; height: 32px; transform: translate(-16px, -32px); filter: drop-shadow(0px 2px 4px rgba(0,0,0,0.4));">
+      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+      <circle cx="12" cy="10" r="3"></circle>
+    </svg>`,
+    iconSize: [0, 0],
+    iconAnchor: [0, 0]
+  });
+
   return (
     <div className="flex flex-col h-screen bg-brand-50 dark:bg-gray-950 overflow-hidden">
       <div className="p-4 bg-white dark:bg-gray-900 border-b flex justify-between items-center">
@@ -653,6 +678,14 @@ export default function RegionsPage() {
               interactive={false}
             />
           ))}
+
+        {userLocation && (
+          <Marker 
+            position={userLocation}
+            icon={currentLocationIcon}
+            interactive={false}
+          />
+        )}
 
           {tempHexes.map((hex) => {
             const childrenH9 = h3.cellToChildren(hex, 9);

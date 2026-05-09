@@ -55,7 +55,7 @@ function Page() {
     is_veg: false,
     is_contains_egg: false,
     spice_level: 'low',
-    images: ['https://example.com/images/salmon-dish.jpg'],
+    images: [],
     tax_rate: 15.0
   })
 

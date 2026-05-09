@@ -169,16 +169,17 @@ export default function CouponsPage() {
   });
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingCouponId, setEditingCouponId] = useState<string | null>(null);
   
-  const [formData, setFormData] = useState<CouponPayload>({
+  const defaultFormData: CouponPayload = {
     code: "SUMMER20",
     type: CouponType.USER_SPECIFIC,
     discount_type: DiscountType.PERCENTAGE,
     discount_value: 20,
     min_order_value: 100,
     max_discount_amount: 50,
-    start_date: "2024-06-01T00:00:00Z",
-    end_date: "2024-08-31T23:59:59Z",
+    start_date: "2024-06-01T00:00",
+    end_date: "2024-08-31T23:59",
     usage_limit_per_user: 1,
     total_usage_limit: 1000,
     is_active: true,
@@ -186,7 +187,15 @@ export default function CouponsPage() {
     applicable_regions: [],
     applicable_item_types: [],
     user_segments: []
-  });
+  };
+
+  const [formData, setFormData] = useState<CouponPayload>(defaultFormData);
+
+  const resetForm = () => {
+    setFormData(defaultFormData);
+    setEditingCouponId(null);
+    setIsModalOpen(false);
+  };
 
   const createCouponMutation = useMutation({
     mutationFn: async (newCoupon: CouponPayload) => {
@@ -194,27 +203,68 @@ export default function CouponsPage() {
       return response.data;
     },
     onSuccess: () => {
-      // Refresh the coupons list
       queryClient.invalidateQueries({ queryKey: ["coupons"] });
-      setFormData({
-        ...formData,
-        code: "",
-        discount_value: 0,
-        min_order_value: 0,
-        max_discount_amount: null,
-        applicable_item_categories: [],
-        applicable_regions: [],
-        applicable_item_types: [],
-        user_segments: [],
-      });
-      setIsModalOpen(false);
+      resetForm();
       toast.success("Coupon created successfully!");
     },
     onError: (error) => {
       console.error("Error creating coupon:", error);
-      alert("Failed to create coupon. Check console for details.");
+      toast.error("Failed to create coupon. Check console for details.");
     },
   });
+
+  const updateCouponMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: CouponPayload }) => {
+      const response = await api.put(`/coupons/update/${id}`, data);
+      return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["coupons"] });
+      resetForm();
+      toast.success("Coupon updated successfully!");
+    },
+    onError: (error) => {
+      console.error("Error updating coupon:", error);
+      toast.error("Failed to update coupon.");
+    },
+  });
+
+  const deleteCouponMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const response = await api.delete(`/coupons/delete/${id}`);
+      return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["coupons"] });
+      toast.success("Coupon deleted successfully!");
+    },
+    onError: (error) => {
+      console.error("Error deleting coupon:", error);
+      toast.error("Failed to delete coupon.");
+    },
+  });
+
+  const handleEdit = (coupon: Coupon) => {
+    setFormData({
+      code: coupon.code,
+      type: coupon.type,
+      discount_type: coupon.discount_type,
+      discount_value: coupon.discount_value,
+      min_order_value: coupon.min_order_value,
+      max_discount_amount: coupon.max_discount_amount,
+      start_date: coupon.start_date ? new Date(coupon.start_date).toISOString().slice(0, 16) : "",
+      end_date: coupon.end_date ? new Date(coupon.end_date).toISOString().slice(0, 16) : "",
+      usage_limit_per_user: coupon.usage_limit_per_user,
+      total_usage_limit: coupon.total_usage_limit,
+      is_active: coupon.is_active,
+      applicable_item_categories: coupon.applicable_item_categories || [],
+      applicable_regions: coupon.applicable_regions || [],
+      applicable_item_types: coupon.applicable_item_types || [],
+      user_segments: coupon.user_segments || []
+    });
+    setEditingCouponId(coupon._id);
+    setIsModalOpen(true);
+  };
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
@@ -249,9 +299,10 @@ export default function CouponsPage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Validate unique code
-    if (coupons?.some((c) => c.code.toLowerCase() === formData.code.toLowerCase())) {
-      alert("A coupon with this code already exists. Please use a unique code.");
+    // Validate unique code only on create or if code has changed
+    const isCodeDuplicate = coupons?.some((c) => c.code.toLowerCase() === formData.code.toLowerCase() && c._id !== editingCouponId);
+    if (isCodeDuplicate) {
+      toast.error("A coupon with this code already exists. Please use a unique code.");
       return;
     }
 
@@ -262,7 +313,11 @@ export default function CouponsPage() {
     if (!payload.applicable_item_types?.length) payload.applicable_item_types = null;
     if (!payload.user_segments?.length) payload.user_segments = null;
     
-    createCouponMutation.mutate(payload);
+    if (editingCouponId) {
+      updateCouponMutation.mutate({ id: editingCouponId, data: payload });
+    } else {
+      createCouponMutation.mutate(payload);
+    }
   };
 
   return (
@@ -270,7 +325,10 @@ export default function CouponsPage() {
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-bold text-brand-900 dark:text-brand-100">Coupons Management</h1>
         <button
-          onClick={() => setIsModalOpen(true)}
+          onClick={() => {
+            resetForm();
+            setIsModalOpen(true);
+          }}
           className="bg-brand-600 text-white px-4 py-2 rounded hover:bg-brand-700 dark:bg-brand-600 dark:hover:bg-brand-500 transition-colors flex items-center gap-2"
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -282,12 +340,12 @@ export default function CouponsPage() {
 
       {/* Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80" onClick={() => setIsModalOpen(false)}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80" onClick={resetForm}>
           <div className="bg-white dark:bg-slate-800 rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto m-4" onClick={(e) => e.stopPropagation()}>
             <div className="sticky top-0 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-6 py-4 flex justify-between items-center">
-              <h2 className="text-xl font-semibold text-brand-800 dark:text-brand-200">Create New Coupon</h2>
+              <h2 className="text-xl font-semibold text-brand-800 dark:text-brand-200">{editingCouponId ? "Edit Coupon" : "Create New Coupon"}</h2>
               <button
-                onClick={() => setIsModalOpen(false)}
+                onClick={resetForm}
                 className="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
               >
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -489,10 +547,12 @@ export default function CouponsPage() {
 
             <button
               type="submit"
-              disabled={createCouponMutation.isPending}
+              disabled={createCouponMutation.isPending || updateCouponMutation.isPending}
               className="mt-4 bg-brand-600 text-white py-2 px-4 rounded hover:bg-brand-700 dark:bg-brand-600 dark:hover:bg-brand-500 transition-colors disabled:opacity-50 w-full"
             >
-              {createCouponMutation.isPending ? "Creating..." : "Create Coupon"}
+              {editingCouponId 
+                ? updateCouponMutation.isPending ? "Updating..." : "Update Coupon"
+                : createCouponMutation.isPending ? "Creating..." : "Create Coupon"}
             </button>
           </form>
             </div>
@@ -519,6 +579,7 @@ export default function CouponsPage() {
                     <th className="py-2 px-4">Min Order</th>
                     <th className="py-2 px-4">Active</th>
                     <th className="py-2 px-4">Uses</th>
+                    <th className="py-2 px-4">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -544,6 +605,26 @@ export default function CouponsPage() {
                       </td>
                       <td className="py-2 px-4">
                         {c.total_used} / {c.total_usage_limit}
+                      </td>
+                      <td className="py-2 px-4">
+                        <div className="flex gap-3">
+                          <button
+                            onClick={() => handleEdit(c)}
+                            className="text-brand-600 hover:text-brand-800 dark:text-brand-400 dark:hover:text-brand-300 font-medium text-sm"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            onClick={() => {
+                              if (confirm("Are you sure you want to delete this coupon?")) {
+                                deleteCouponMutation.mutate(c._id);
+                              }
+                            }}
+                            className="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300 font-medium text-sm"
+                          >
+                            Delete
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}

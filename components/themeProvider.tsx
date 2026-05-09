@@ -6,11 +6,12 @@ import api from '@/components/request';
 import { generatePalette } from '../lib/colorGenerator';
 import { Modules } from '../types/config'
 import { useConfigStore } from '@/store/config';
+import { useShallow } from 'zustand/react/shallow'
 
 const DEFAULT_COLOR = '#00796B';
 
 export default function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const {setConfig} = useConfigStore();
+  const { setConfig } = useConfigStore(useShallow(state => ({ setConfig: state.setConfig })));
   const { data: config } = useQuery<Modules>({
     queryKey: ['modules'], 
     queryFn: async () => {

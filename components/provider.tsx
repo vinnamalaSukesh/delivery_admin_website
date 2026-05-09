@@ -8,7 +8,7 @@ export function Provider({
   children,
   ...props
 }: React.ComponentProps<typeof NextThemesProvider>) {
-  const queryClient = new QueryClient()
+  const [queryClient] = React.useState(() => new QueryClient())
 
   return (
     <QueryClientProvider client={queryClient}>
