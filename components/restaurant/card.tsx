@@ -75,7 +75,7 @@ export const RestaurantCard = ({ restaurant }: { restaurant: Restaurant }) => {
         {/* Title & Rating */}
         <div className="flex justify-between items-start mb-2">
           <div>
-            <Link href={`/${route}/restaurants/${restaurant?.restaurant_id}`} className="text-lg font-bold text-gray-900 dark:text-white leading-tight group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
+            <Link href={`/${route}/food/${restaurant?.restaurant_id}`} className="text-lg font-bold text-gray-900 dark:text-white leading-tight group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
               {restaurant.name}
             </Link>
             <div className="flex items-center gap-1 mt-1 text-sm text-gray-500 dark:text-gray-400">

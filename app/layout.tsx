@@ -4,7 +4,6 @@ import "./globals.css";
 import Footer from "@/components/footer";
 import { Toaster } from "sonner";
 import { ThemeProvider } from "next-themes";
-import ThemeColorProvider from '../components/themeProvider'
 import { Provider as TanstackQueryProvider } from '../components/provider'
 
 const geistSans = Geist({
@@ -40,9 +39,7 @@ export default function RootLayout({
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
             <Toaster richColors position="bottom-right" />
               <TanstackQueryProvider>
-                <ThemeColorProvider>
                 {children}
-              </ThemeColorProvider>
             </TanstackQueryProvider>
             <Footer />
           </ThemeProvider>
