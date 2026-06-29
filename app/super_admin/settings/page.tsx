@@ -2,12 +2,10 @@
 
 import api from '@/components/request';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import {  ShoppingBag, CalendarCheck, Loader2, AlertCircle, Palette, Check, CreditCard, Mail, Phone, MessageCircle, Globe, Clock, Youtube, Instagram, Facebook, Settings2, DollarSign, MapPin, Twitter, Truck, ShoppingBasket, Pill, UploadCloud, Server, Database } from 'lucide-react';
+import {  ShoppingBag, CalendarCheck, Loader2, AlertCircle, Palette, Check, CreditCard, Mail, Phone, MessageCircle, Globe, Clock, Youtube, Instagram, Facebook, Settings2, DollarSign, MapPin, Twitter, Truck, ShoppingBasket, Pill, UploadCloud, Server, Database, HardDrive, Cloud, Key, FolderOpen } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useConfigStore } from '../../../store/config';
 import { Modules } from '@/types/config';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faBriefcase } from '@fortawesome/free-solid-svg-icons';
 import { uploadFile } from '@/lib/uploadFile';
 
 const MODULE_CONFIG = [
@@ -64,20 +62,20 @@ export default function ModuleConfigPage() {
     const handleToggle = (key: keyof Modules) => {
         if (!config) return;
         const updatedConfig = { ...config, [key]: !config[key] };
-        mutation.mutate(updatedConfig);
+        setConfig(updatedConfig);
     };
 
     const handleInputChange = (field: keyof Modules, value: string | number) => {
         if (!config) return;
         const updatedConfig = { ...config, [field]: value };
-        mutation.mutate(updatedConfig);
+        setConfig(updatedConfig);
     };
 
     const handleColorSave = (newColor: string) => {
         if (!config || newColor === config.theme) return;
         if (/^#[0-9A-F]{6}$/i.test(newColor)) {
             const updatedConfig = { ...config, theme: newColor };
-            mutation.mutate(updatedConfig);
+            setConfig(updatedConfig);
         }
     };
 
@@ -88,8 +86,7 @@ export default function ModuleConfigPage() {
             const file = e.target.files[0];
             const url = await uploadFile(file);
             if (url && typeof url === 'string' && config) {
-                const updatedConfig = { ...config, app_logo: url };
-                mutation.mutate(updatedConfig);
+                setConfig({ ...config, app_logo: url });
             }
         } catch (error) {
             console.error('Upload failed', error);
@@ -137,84 +134,84 @@ export default function ModuleConfigPage() {
                     </div>
                 </div>
 
-            <div className="flex flex-col gap-8">
-                {/* App Name and Logo */}
-                <div className="flex flex-col md:flex-row items-start md:items-center gap-6">
-                    <div className="relative w-24 h-24 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 flex items-center justify-center overflow-hidden hover:border-brand-500 transition-colors">
-                        {isUploading ? (
-                            <Loader2 className="animate-spin text-brand-500" size={24} />
-                        ) : config.app_logo ? (
-                            <img src={config.app_logo} alt="App Logo" className="w-full h-full object-contain p-1" />
-                        ) : (
-                            <UploadCloud className="text-slate-400" size={24} />
-                        )}
-                        <input type="file" accept="image/*" onChange={handleLogoUpload} disabled={isUploading} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" title="Upload Logo" />
-                    </div>
-                    <div className="flex-1 space-y-2 w-full md:max-w-md">
-                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">App Name</label>
-                        <input 
-                            type="text" 
-                            value={config.app_name || ''} 
-                            onChange={(e) => handleInputChange('app_name', e.target.value)} 
-                            onBlur={(e) => handleInputChange('app_name', e.target.value)}
-                            placeholder="Enter app name"
-                            className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none text-slate-900 dark:text-slate-50"
-                        />
-                    </div>
-                </div>
-
-                {/* Color and Presets */}
-                <div className="flex flex-col md:flex-row items-center gap-8">
-                    {/* Color Input Controls */}
-                    <div className="flex items-center gap-3">
-                        <div className="relative overflow-hidden w-16 h-16 rounded-xl shadow-inner border border-slate-200 dark:border-slate-600">
+                <div className="flex flex-col gap-8">
+                    {/* App Name and Logo */}
+                    <div className="flex flex-col md:flex-row items-start md:items-center gap-6">
+                        <div className="relative w-24 h-24 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 flex items-center justify-center overflow-hidden hover:border-brand-500 transition-colors">
+                            {isUploading ? (
+                                <Loader2 className="animate-spin text-brand-500" size={24} />
+                            ) : config.app_logo ? (
+                                <img src={config.app_logo} alt="App Logo" className="w-full h-full object-contain p-1" />
+                            ) : (
+                                <UploadCloud className="text-slate-400" size={24} />
+                            )}
+                            <input type="file" accept="image/*" onChange={handleLogoUpload} disabled={isUploading} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" title="Upload Logo" />
+                        </div>
+                        <div className="flex-1 space-y-2 w-full md:max-w-md">
+                            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">App Name</label>
                             <input 
-                                type="color" 
-                                value={localColor}
-                                onChange={(e) => setLocalColor(e.target.value)}
-                                onBlur={(e) => handleColorSave(e.target.value)} // Save when picker closes/loses focus
-                                className="absolute -top-2 -left-2 w-24 h-24 cursor-pointer p-0 border-0"
+                                type="text" 
+                                value={config.app_name || ''} 
+                                onChange={(e) => handleInputChange('app_name', e.target.value)} 
+                                onBlur={(e) => handleInputChange('app_name', e.target.value)}
+                                placeholder="Enter app name"
+                                className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-brand-500 outline-none text-slate-900 dark:text-slate-50"
                             />
                         </div>
-                        <div className="flex flex-col gap-1">
-                            <label className="text-xs font-bold text-slate-500 uppercase">Primary Hex</label>
-                            <div className="relative">
-                                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">#</span>
+                    </div>
+
+                    {/* Color and Presets */}
+                    <div className="flex flex-col md:flex-row items-center gap-8">
+                        {/* Color Input Controls */}
+                        <div className="flex items-center gap-3">
+                            <div className="relative overflow-hidden w-16 h-16 rounded-xl shadow-inner border border-slate-200 dark:border-slate-600">
                                 <input 
-                                    type="text" 
-                                    value={localColor.replace('#', '')}
-                                    onChange={(e) => setLocalColor(`#${e.target.value}`)}
-                                    onBlur={() => handleColorSave(localColor)} // Save when typing finishes
-                                    className="pl-7 w-32 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 font-mono text-sm focus:ring-2 focus:ring-brand-500 outline-none uppercase"
+                                    type="color" 
+                                    value={localColor}
+                                    onChange={(e) => setLocalColor(e.target.value)}
+                                    onBlur={(e) => handleColorSave(e.target.value)} // Save when picker closes/loses focus
+                                    className="absolute -top-2 -left-2 w-24 h-24 cursor-pointer p-0 border-0"
                                 />
+                            </div>
+                            <div className="flex flex-col gap-1">
+                                <label className="text-xs font-bold text-slate-500 uppercase">Primary Hex</label>
+                                <div className="relative">
+                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">#</span>
+                                    <input 
+                                        type="text" 
+                                        value={localColor.replace('#', '')}
+                                        onChange={(e) => setLocalColor(`#${e.target.value}`)}
+                                        onBlur={() => handleColorSave(localColor)} // Save when typing finishes
+                                        className="pl-7 w-32 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 font-mono text-sm focus:ring-2 focus:ring-brand-500 outline-none uppercase"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Presets */}
+                        <div className="flex-1">
+                            <label className="text-xs font-bold text-slate-500 uppercase mb-2 block">Quick Presets</label>
+                            <div className="flex flex-wrap gap-3">
+                                {PRESET_COLORS.map((color) => (
+                                    <button
+                                        key={color}
+                                        onClick={() => {
+                                            setLocalColor(color);
+                                            handleColorSave(color);
+                                        }}
+                                        className={`w-10 h-10 rounded-full flex items-center justify-center transition-transform hover:scale-110 shadow-sm border-2 ${localColor.toLowerCase() === color.toLowerCase() ? 'border-slate-400 dark:border-white' : 'border-transparent'}`}
+                                        style={{ backgroundColor: color }}
+                                        title={color}
+                                    >
+                                        {localColor.toLowerCase() === color.toLowerCase() && (
+                                            <Check size={16} className="text-white drop-shadow-md" />
+                                        )}
+                                    </button>
+                                ))}
                             </div>
                         </div>
                     </div>
-
-                    {/* Presets */}
-                    <div className="flex-1">
-                        <label className="text-xs font-bold text-slate-500 uppercase mb-2 block">Quick Presets</label>
-                        <div className="flex flex-wrap gap-3">
-                            {PRESET_COLORS.map((color) => (
-                                <button
-                                    key={color}
-                                    onClick={() => {
-                                        setLocalColor(color);
-                                        handleColorSave(color);
-                                    }}
-                                    className={`w-10 h-10 rounded-full flex items-center justify-center transition-transform hover:scale-110 shadow-sm border-2 ${localColor.toLowerCase() === color.toLowerCase() ? 'border-slate-400 dark:border-white' : 'border-transparent'}`}
-                                    style={{ backgroundColor: color }}
-                                    title={color}
-                                >
-                                    {localColor.toLowerCase() === color.toLowerCase() && (
-                                        <Check size={16} className="text-white drop-shadow-md" />
-                                    )}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
                 </div>
-            </div>
             </section>
 
             {/* --- SECTION 2: MODULES --- */}
@@ -258,8 +255,8 @@ export default function ModuleConfigPage() {
 
                                     {/* Custom Toggle Switch */}
                                     <button
-                                    onClick={() => !isDisabledToggle && handleToggle(module.key as keyof Modules)}
-                                    disabled={mutation.isPending || isDisabledToggle}
+                                        onClick={() => !isDisabledToggle && handleToggle(module.key as keyof Modules)}
+                                        disabled={mutation.isPending || isDisabledToggle}
                                         className={`
                                             relative inline-flex h-7 w-12 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2
                                         ${(mutation.isPending || isDisabledToggle) ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
@@ -291,10 +288,7 @@ export default function ModuleConfigPage() {
                             <select
                                 name="payment_gateway"
                                 value={config.payment_gateway || ''}
-                                onChange={(e) => {
-                                    const updatedConfig = { ...config, payment_gateway: e.target.value };
-                                    mutation.mutate(updatedConfig);
-                                }}
+                                onChange={(e) => setConfig({ ...config, payment_gateway: e.target.value })}
                                 className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-brand-900/50 
                                             border border-brand-200 dark:border-brand-800 
                                             text-brand-900 dark:text-brand-50 
@@ -661,7 +655,311 @@ export default function ModuleConfigPage() {
                 </div>
             </section>
 
-            {/* --- SECTION 7: ADVANCED SETTINGS --- */}
+            {/* --- SECTION 7: FILE STORAGE --- */}
+            <section className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 shadow-sm">
+                <div className="flex items-start gap-4 mb-6">
+                    <div className="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 text-violet-500">
+                        <HardDrive size={24} />
+                    </div>
+                    <div>
+                        <h3 className="font-bold text-slate-800 dark:text-slate-200 text-lg">File Storage</h3>
+                        <p className="text-sm text-slate-500 dark:text-slate-400">
+                            Configure where uploaded files (images, documents) are stored.
+                        </p>
+                    </div>
+                </div>
+
+                <div className="space-y-6">
+                    {/* Location toggle */}
+                    <div className="flex gap-3">
+                        {(['docker', 'external'] as const).map((loc) => (
+                            <button
+                                key={loc}
+                                onClick={() => {
+                                    if (config.file_storage_location === loc) return;
+                                    setConfig({
+                                        ...config,
+                                        file_storage_location: loc,
+                                        file_storage_cloud_provider: loc === 'docker' ? null : config.file_storage_cloud_provider,
+                                    });
+                                }}
+                                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl border-2 text-sm font-semibold transition-all ${
+                                    config.file_storage_location === loc
+                                        ? 'border-violet-500 bg-violet-50 dark:bg-violet-900/20 text-violet-700 dark:text-violet-300'
+                                        : 'border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-600'
+                                }`}
+                            >
+                                {loc === 'docker' ? <HardDrive size={16} /> : <Cloud size={16} />}
+                                {loc === 'docker' ? 'Docker / Local' : 'External Cloud'}
+                            </button>
+                        ))}
+                    </div>
+
+                    {config.file_storage_location === 'external' && (
+                        <div className="space-y-6">
+                            {/* Cloud provider selector */}
+                            <div className="space-y-2">
+                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                    Cloud Provider
+                                </label>
+                                <select
+                                    value={config.file_storage_cloud_provider || ''}
+                                    onChange={(e) => setConfig({
+                                        ...config,
+                                        file_storage_cloud_provider: e.target.value as Modules['file_storage_cloud_provider'] || null,
+                                    })}
+                                    className="w-full max-w-xs px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                >
+                                    <option value="" disabled>Select a provider</option>
+                                    <option value="aws_s3">AWS S3</option>
+                                    <option value="cloudflare_r2">Cloudflare R2</option>
+                                    <option value="digital_ocean">DigitalOcean Spaces</option>
+                                    <option value="google_cloud">Google Cloud Storage</option>
+                                    <option value="azure_blob">Azure Blob Storage</option>
+                                    <option value="cloudinary">Cloudinary</option>
+                                </select>
+                            </div>
+
+                            {/* AWS S3 / S3-compatible (Cloudflare R2, DigitalOcean) */}
+                            {['aws_s3', 'cloudflare_r2', 'digital_ocean'].includes(config.file_storage_cloud_provider || '') && (
+                                <div className="border border-slate-200 dark:border-slate-700 rounded-xl p-4 space-y-4">
+                                    <div className="flex items-center gap-2 mb-2">
+                                        <Key className="text-yellow-500" size={18} />
+                                        <h5 className="font-semibold text-slate-800 dark:text-slate-200 text-sm">
+                                            {config.file_storage_cloud_provider === 'aws_s3' ? 'AWS S3' : config.file_storage_cloud_provider === 'cloudflare_r2' ? 'Cloudflare R2' : 'DigitalOcean Spaces'} Credentials
+                                        </h5>
+                                    </div>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div className="space-y-2">
+                                            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Access Key ID</label>
+                                            <input
+                                                type="password"
+                                                value={config.cloud_provider_api_key || ''}
+                                                onChange={(e) => handleInputChange('cloud_provider_api_key', e.target.value)}
+                                                onBlur={(e) => handleInputChange('cloud_provider_api_key', e.target.value)}
+                                                placeholder="Your access key ID"
+                                                className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Secret Access Key</label>
+                                            <input
+                                                type="password"
+                                                value={config.cloud_provider_secret_key || ''}
+                                                onChange={(e) => handleInputChange('cloud_provider_secret_key', e.target.value)}
+                                                onBlur={(e) => handleInputChange('cloud_provider_secret_key', e.target.value)}
+                                                placeholder="Your secret access key"
+                                                className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Bucket Name</label>
+                                            <input
+                                                type="text"
+                                                value={config.cloud_provider_bucket_name || ''}
+                                                onChange={(e) => handleInputChange('cloud_provider_bucket_name', e.target.value)}
+                                                onBlur={(e) => handleInputChange('cloud_provider_bucket_name', e.target.value)}
+                                                placeholder="my-bucket"
+                                                className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Region</label>
+                                            <input
+                                                type="text"
+                                                value={config.cloud_provider_region || ''}
+                                                onChange={(e) => handleInputChange('cloud_provider_region', e.target.value)}
+                                                onBlur={(e) => handleInputChange('cloud_provider_region', e.target.value)}
+                                                placeholder="us-east-1"
+                                                className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                            />
+                                        </div>
+                                        {config.file_storage_cloud_provider !== 'aws_s3' && (
+                                            <div className="space-y-2 md:col-span-2">
+                                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                                    Custom Endpoint URL
+                                                </label>
+                                                <input
+                                                    type="url"
+                                                    value={config.cloud_provider_endpoint_url || ''}
+                                                    onChange={(e) => handleInputChange('cloud_provider_endpoint_url', e.target.value)}
+                                                    onBlur={(e) => handleInputChange('cloud_provider_endpoint_url', e.target.value)}
+                                                    placeholder="https://<account>.r2.cloudflarestorage.com"
+                                                    className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                                />
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Google Cloud Storage */}
+                            {config.file_storage_cloud_provider === 'google_cloud' && (
+                                <div className="border border-slate-200 dark:border-slate-700 rounded-xl p-4 space-y-4">
+                                    <div className="flex items-center gap-2 mb-2">
+                                        <Key className="text-blue-500" size={18} />
+                                        <h5 className="font-semibold text-slate-800 dark:text-slate-200 text-sm">Google Cloud Storage Credentials</h5>
+                                    </div>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div className="space-y-2">
+                                            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">GCP Project ID</label>
+                                            <input
+                                                type="text"
+                                                value={config.gcp_project_id || ''}
+                                                onChange={(e) => handleInputChange('gcp_project_id', e.target.value)}
+                                                onBlur={(e) => handleInputChange('gcp_project_id', e.target.value)}
+                                                placeholder="my-gcp-project"
+                                                className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Bucket Name</label>
+                                            <input
+                                                type="text"
+                                                value={config.cloud_provider_bucket_name || ''}
+                                                onChange={(e) => handleInputChange('cloud_provider_bucket_name', e.target.value)}
+                                                onBlur={(e) => handleInputChange('cloud_provider_bucket_name', e.target.value)}
+                                                placeholder="my-bucket"
+                                                className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                            />
+                                        </div>
+                                        <div className="space-y-2 md:col-span-2">
+                                            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Service Account JSON</label>
+                                            <textarea
+                                                value={config.gcp_service_account_json || ''}
+                                                onChange={(e) => handleInputChange('gcp_service_account_json', e.target.value)}
+                                                onBlur={(e) => handleInputChange('gcp_service_account_json', e.target.value)}
+                                                rows={6}
+                                                placeholder={'{\n  "type": "service_account",\n  "project_id": "...",\n  ...\n}'}
+                                                className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none font-mono text-xs resize-y"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Azure Blob Storage */}
+                            {config.file_storage_cloud_provider === 'azure_blob' && (
+                                <div className="border border-slate-200 dark:border-slate-700 rounded-xl p-4 space-y-4">
+                                    <div className="flex items-center gap-2 mb-2">
+                                        <Key className="text-sky-500" size={18} />
+                                        <h5 className="font-semibold text-slate-800 dark:text-slate-200 text-sm">Azure Blob Storage Credentials</h5>
+                                    </div>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div className="space-y-2">
+                                            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Storage Account Name</label>
+                                            <input
+                                                type="text"
+                                                value={config.azure_account_name || ''}
+                                                onChange={(e) => handleInputChange('azure_account_name', e.target.value)}
+                                                onBlur={(e) => handleInputChange('azure_account_name', e.target.value)}
+                                                placeholder="Your storage account name"
+                                                className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Container Name</label>
+                                            <input
+                                                type="text"
+                                                value={config.azure_container_name || ''}
+                                                onChange={(e) => handleInputChange('azure_container_name', e.target.value)}
+                                                onBlur={(e) => handleInputChange('azure_container_name', e.target.value)}
+                                                placeholder="my-container"
+                                                className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Account Key</label>
+                                            <input
+                                                type="password"
+                                                value={config.azure_account_key || ''}
+                                                onChange={(e) => handleInputChange('azure_account_key', e.target.value)}
+                                                onBlur={(e) => handleInputChange('azure_account_key', e.target.value)}
+                                                placeholder="Base64 encoded key"
+                                                className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                                Connection String <span className="text-slate-400 font-normal">(alternative)</span>
+                                            </label>
+                                            <input
+                                                type="password"
+                                                value={config.azure_connection_string || ''}
+                                                onChange={(e) => handleInputChange('azure_connection_string', e.target.value)}
+                                                onBlur={(e) => handleInputChange('azure_connection_string', e.target.value)}
+                                                placeholder="DefaultEndpointsProtocol=https;..."
+                                                className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Cloudinary */}
+                            {config.file_storage_cloud_provider === 'cloudinary' && (
+                                <div className="border border-slate-200 dark:border-slate-700 rounded-xl p-4 space-y-4">
+                                    <div className="flex items-center gap-2 mb-2">
+                                        <Key className="text-purple-500" size={18} />
+                                        <h5 className="font-semibold text-slate-800 dark:text-slate-200 text-sm">Cloudinary Credentials</h5>
+                                    </div>
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                        <div className="space-y-2">
+                                            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Cloud Name</label>
+                                            <input
+                                                type="text"
+                                                value={config.cloudinary_cloud_name || ''}
+                                                onChange={(e) => handleInputChange('cloudinary_cloud_name', e.target.value)}
+                                                onBlur={(e) => handleInputChange('cloudinary_cloud_name', e.target.value)}
+                                                placeholder="your-cloud-name"
+                                                className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">API Key</label>
+                                            <input
+                                                type="password"
+                                                value={config.cloud_provider_api_key || ''}
+                                                onChange={(e) => handleInputChange('cloud_provider_api_key', e.target.value)}
+                                                onBlur={(e) => handleInputChange('cloud_provider_api_key', e.target.value)}
+                                                placeholder="Your API key"
+                                                className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">API Secret</label>
+                                            <input
+                                                type="password"
+                                                value={config.cloud_provider_secret_key || ''}
+                                                onChange={(e) => handleInputChange('cloud_provider_secret_key', e.target.value)}
+                                                onBlur={(e) => handleInputChange('cloud_provider_secret_key', e.target.value)}
+                                                placeholder="Your API secret"
+                                                className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {!config.file_storage_cloud_provider && (
+                                <div className="flex items-center gap-3 p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl">
+                                    <FolderOpen className="text-amber-500 shrink-0" size={18} />
+                                    <p className="text-sm text-amber-800 dark:text-amber-200">Select a cloud provider above to configure its credentials.</p>
+                                </div>
+                            )}
+                        </div>
+                    )}
+
+                    {config.file_storage_location === 'docker' && (
+                        <div className="flex items-center gap-3 p-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl">
+                            <HardDrive className="text-slate-400 shrink-0" size={18} />
+                            <p className="text-sm text-slate-600 dark:text-slate-400">Files will be stored locally inside the Docker volume. No external credentials needed.</p>
+                        </div>
+                    )}
+                </div>
+            </section>
+
+            {/* --- SECTION 8: ADVANCED SETTINGS --- */}
             <section className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 shadow-sm">
                 <div className="flex items-start gap-4 mb-6">
                     <div className="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 text-orange-500">
@@ -745,12 +1043,19 @@ export default function ModuleConfigPage() {
                 </div>
             </section>
             
-            {mutation.isPending && (
+            {mutation.isPending ? (
                 <div className="fixed bottom-6 right-6 bg-slate-900 text-white px-4 py-2 rounded-lg shadow-lg flex items-center gap-2 text-sm z-50 animate-in fade-in slide-in-from-bottom-5">
                     <Loader2 className="animate-spin" size={16} />
                     Saving changes...
                 </div>
-            )}
+            ) : 
+                <button className="mt-6 w-full md:w-auto px-6 py-3 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                    onClick={() => mutation.mutate(config)}
+                    disabled={mutation.isPending}
+                >
+                    Save Changes
+                </button>
+            }
         </div>
     );
 }

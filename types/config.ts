@@ -26,4 +26,18 @@ export interface Modules {
     redis_password?: string | null
     celery_location: 'localhost' | 'docker' | 'external'
     celery_broker_url?: string | null
+    file_storage_location: 'docker' | 'external'
+    file_storage_cloud_provider?: 'aws_s3' | 'google_cloud' | 'azure_blob' | 'cloudflare_r2' | 'digital_ocean' | 'cloudinary' | null
+    cloud_provider_api_key?: string | null
+    cloud_provider_secret_key?: string | null
+    cloud_provider_bucket_name?: string | null
+    cloud_provider_region?: string | null
+    cloud_provider_endpoint_url?: string | null
+    gcp_service_account_json?: string | null
+    gcp_project_id?: string | null
+    azure_account_name?: string | null
+    azure_account_key?: string | null
+    azure_connection_string?: string | null
+    azure_container_name?: string | null
+    cloudinary_cloud_name?: string | null
 }

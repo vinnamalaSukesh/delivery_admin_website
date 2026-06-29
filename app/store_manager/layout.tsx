@@ -8,6 +8,7 @@ const sellerSidebarGroups = [
     title: "Business Overview",
     items: [
       { name: 'Restaurants', href: '/store_manager/restaurants', icon: faStore },
+      { name: "Global Menu", href: "/store_manager/global-menu", icon: faLayerGroup },
       { name: "Dashboard", href: "/store_manager/dashboard", icon: faHome },
       { name: "Analytics", href: "/store_manager/analytics", icon: faChartLine },
     ]

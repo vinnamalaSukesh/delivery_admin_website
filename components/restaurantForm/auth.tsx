@@ -264,7 +264,7 @@ function AuthDetails({ formDetails, setFormDetails, type = "seller" }: {
 
     const handleSellerInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
-        setFormDetails(prev => ({ ...prev, [name]: value }));
+        setSellerForm(prev => ({ ...prev, [name]: value }));
     };
 
     // Store Manager handlers
@@ -404,7 +404,7 @@ function AuthDetails({ formDetails, setFormDetails, type = "seller" }: {
                                 icon={faEnvelope}
                             />
 
-                            {!formDetails.user_id || sellerIsEditing &&
+                            {(!formDetails.user_id || sellerIsEditing) &&
                             <FormInput
                                 label='password'
                                 name='password'
@@ -527,7 +527,7 @@ function AuthDetails({ formDetails, setFormDetails, type = "seller" }: {
                             icon={faEnvelope}
                         />
 
-                        {!storeManagerForm.user_id || storeManagerIsEditing &&
+                        {(!storeManagerForm.user_id || storeManagerIsEditing) &&
                         <FormInput
                             label='password'
                             name='password'

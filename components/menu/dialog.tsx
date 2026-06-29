@@ -10,7 +10,7 @@ import { Loader2, Plus, X } from "lucide-react";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { toast } from "sonner";
-import axios from "axios";
+import { uploadFile } from "@/lib/uploadFile";
 
 export function CategorySelect({ category, setCategory, categories }: { category: string, setCategory: (cat: string) => void, categories: any[] }) {
   const queryClient = useQueryClient();
@@ -322,23 +322,6 @@ export default function ProductDialog({ onClose, restaurant_id, item, mode }: { 
     const searchContainerRef = useRef<HTMLDivElement>(null);
     const [selectedGlobalMenuId, setSelectedGlobalMenuId] = useState<string | null>(null);
 
-    const uploadFile = async (file: File, setIsFileUploading: React.Dispatch<React.SetStateAction<boolean>>, type: string) => {
-        setIsFileUploading(true);
-        const formData = new FormData();
-        formData.append("file", file);
-        formData.append("upload_preset",process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || "");
-        formData.append("resource_type", "auto");
-        try {
-        const response = await axios.post(
-            process.env.NEXT_PUBLIC_CLOUDINARY_API_URL || "",
-            formData
-        );
-        return response.data.secure_url;
-        } catch (error) {
-        console.error(`Error uploading file: ${file.name}`, error);
-        throw new Error("File upload failed");
-        }
-    };
     const queryClient = useQueryClient();
 
     const { data: menuNames = [] } = useQuery({
@@ -459,7 +442,7 @@ export default function ProductDialog({ onClose, restaurant_id, item, mode }: { 
         const uploadedUrls: string[] = [];
         for (let i = 0; i < files.length; i++) {
             try {
-                const url = await uploadFile(files[i], setImagesUploading, 'images');
+                const url = await uploadFile(files[i]);
                 uploadedUrls.push(url);
             } catch (error) {
                 toast.error(`Failed to upload image: ${files[i].name}`);
