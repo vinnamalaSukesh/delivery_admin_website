@@ -2,11 +2,13 @@ import { LandingPageHeader } from '../header';
 import { BarChart3, Zap  } from 'lucide-react';
 import RegisterButton from './registerButton';
 import LiveTracker from '@/lib/liveTracker';
+import BackendWakeupBanner from '../backend-wakeup-banner';
 
 export const AdminHero = () => {
   return (
     <div className="relative w-full bg-slate-50 dark:bg-slate-950 overflow-hidden pt-12 md:pt-20 pb-20 md:pb-32 transition-colors duration-500">
       <LandingPageHeader />
+      <BackendWakeupBanner />
       <div className="w-[90%] lg:w-[85%] mb-5 mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
         
         <div className="relative z-10">
