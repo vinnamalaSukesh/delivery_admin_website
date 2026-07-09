@@ -247,7 +247,7 @@ function RestaurantDetailPage() {
               </div>
               <InfoRow label="Pincode" value={restaurant.pincode} />
               <InfoRow label="Region ID" value={restaurant.region} />
-              <InfoRow label="Coordinates" value={restaurant.location_coordinates ? `${restaurant.location_coordinates[0]}, ${restaurant.location_coordinates[1]}` : 'N/A'} />
+              <InfoRow label="Coordinates" value={restaurant.location_coordinates ? `${restaurant.location_coordinates.long}, ${restaurant.location_coordinates.lat}` : 'N/A'} />
               <InfoRow label="Google Maps" value={restaurant.google_maps_link} isLink />
             </div>
           </div>

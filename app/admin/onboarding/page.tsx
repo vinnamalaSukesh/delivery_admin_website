@@ -16,7 +16,6 @@ import { RestaurantForm } from '@/forms/restaurant';
 import { z } from 'zod';
 
 function Page() {
-  const [authForm, setAuthForm] = useState({ user_id: '', phone: '3333333333', name: '', email: '', password: '' }) 
   const [formDetails, setFormDetails] = useState<z.infer<typeof RestaurantForm>>({
     user_id: '',
     store_manager_id: '',
@@ -35,7 +34,7 @@ function Page() {
     pincode: "560102",
     landmark: "Near Agara Lake",
     google_maps_link: "https://maps.app.goo.gl/HSRCoastalExample",
-    location_coordinates: [77.6444, 12.9121], 
+    location_coordinates: { long: 77.6444, lat: 12.9121 },
     region_id: '',
 
     opening_time: "11:30",
@@ -88,7 +87,7 @@ function Page() {
   
   useEffect(() => {
     localStorage.setItem('formDetails', JSON.stringify(formDetails));
-  }, [formDetails, authForm]);
+  }, [formDetails]);
 
   const handleNext = () => {
     if (tab < steps.length - 1) setTab(tab + 1);

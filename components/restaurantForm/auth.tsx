@@ -17,14 +17,14 @@ function AuthDetails({ formDetails, setFormDetails, type = "seller" }: {
 }) {
     const [sellerForm, setSellerForm] = useState({
         user_id: '', 
-        phone: '1111111111', 
+        phone: '5555555555', 
         name: '', 
         email: '', 
         password: ''
     });
     const [storeManagerForm, setStoreManagerForm] = useState({
         user_id: '', 
-        phone: '2222222222', 
+        phone: '6666666666', 
         name: '', 
         email: '', 
         password: ''

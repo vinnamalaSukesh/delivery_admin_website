@@ -25,6 +25,7 @@ function Page({restaurant, setEdit}: {restaurant: RestaurantDetail, setEdit: Rea
     restaurant_id: "",
     store_id: "",
     store_code: "",
+    business_type: "",
 
     name: "",
     description: "",
@@ -39,7 +40,7 @@ function Page({restaurant, setEdit}: {restaurant: RestaurantDetail, setEdit: Rea
     pincode: "",
     landmark: "",
     google_maps_link: "",
-    location_coordinates: [0, 0], 
+    location_coordinates: { long: 0, lat: 0 },
     region_id: '',
 
     opening_time: "",

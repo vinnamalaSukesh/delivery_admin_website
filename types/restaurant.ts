@@ -12,6 +12,7 @@ export interface RestaurantForm {
   store_id?: string;
   restaurant_id?: string;
   store_code?: string;
+  business_type: string;
 
   name: string;
   description: string;
@@ -27,7 +28,7 @@ export interface RestaurantForm {
   state: string;
   pincode: string;
   google_maps_link: string;
-  location_coordinates: [number, number]; 
+  location_coordinates: { long: number; lat: number };
   region_id: string;
 
   opening_time: string; 
@@ -63,6 +64,12 @@ export interface RestaurantForm {
   verified?: boolean;
 }
 
+export interface RestaurantMapPoint {
+  id: string;
+  name: string;
+  location_coordinates: { long: number; lat: number };
+}
+
 export interface Restaurant {
   restaurant_id: string;
   name: string;
@@ -85,13 +92,14 @@ export interface RestaurantDetail {
     restaurant_id: string
     store_id: string
     store_code: string
+    business_type: string;
     full_address: string;
     landmark: string;
     city: string;
     state: string;
     pincode: string;
     google_maps_link: string;
-    location_coordinates: [number, number];
+    location_coordinates: { long: number; lat: number };
     contact_no: string;
     opening_time: string;
     closing_time: string;

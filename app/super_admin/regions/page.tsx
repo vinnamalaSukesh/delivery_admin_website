@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState, useEffect, useRef } from 'react'
-import { MapContainer, TileLayer, Polygon, Marker, useMapEvents, Rectangle, useMap } from 'react-leaflet'
+import { MapContainer, TileLayer, Polygon, Marker, CircleMarker, Tooltip, useMapEvents, Rectangle, useMap } from 'react-leaflet'
 import * as h3 from 'h3-js'
 import { FormInput } from '@/components/formInput'
 import { faMapMarkedAlt, faCode, faTimes, faTrash } from '@fortawesome/free-solid-svg-icons'
@@ -12,12 +12,22 @@ import { toast } from 'sonner'
 import L from 'leaflet' 
 import 'leaflet/dist/leaflet.css'
 import { Region } from '@/types/region'
+import { RestaurantMapPoint } from '@/types/restaurant'
 
 
 const resolutionDetails: Record<number, { label: string, radius: string }> = {
   5: { label: "City Wide", radius: "8.5 km" },
   6: { label: "District", radius: "3.2 km" },
   7: { label: "Large Neighborhood", radius: "1.2 km" }
+};
+
+// Screen-scale reference: at 96 DPI, 1cm ≈ 37.795px. We reveal restaurant
+// name tooltips once the map is zoomed in enough that scale reads ~1cm = 500m.
+const PIXELS_PER_CM = 96 / 2.54;
+const TARGET_METERS_PER_CM = 500;
+const getZoomForNameLabels = (lat: number) => {
+  const metersPerPixelTarget = TARGET_METERS_PER_CM / PIXELS_PER_CM;
+  return Math.log2((156543.03392 * Math.cos(lat * Math.PI / 180)) / metersPerPixelTarget);
 };
 
 export default function RegionsPage() {
@@ -43,10 +53,18 @@ export default function RegionsPage() {
   const mapRef = useRef<L.Map | null>(null);
   const [formData, setFormData] = useState({ name: '', code: '', admins: [] as string[], is_active: true });
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
+  const [mapZoom, setMapZoom] = useState(9);
+  const [mapCenterLat, setMapCenterLat] = useState(13);
 
   // -- API DATA --
   const { data: admins } = useQuery({ queryKey: ['admins'], queryFn: () => api.get('/admin/admins').then(res => res.data) })
   const { data: regions } = useQuery({ queryKey: ['regions'], queryFn: () => api.get('/admin/regions').then(res => res.data) })
+  const { data: restaurants } = useQuery<RestaurantMapPoint[]>({
+    queryKey: ['super-admin-restaurants'],
+    queryFn: () => api.post('/food/restaurants/super_admin', {}).then(res => res.data)
+  })
+
+  const showRestaurantNames = mapZoom >= getZoomForNameLabels(mapCenterLat);
 
   useEffect(() => {
     if ("geolocation" in navigator) {
@@ -68,9 +86,19 @@ export default function RegionsPage() {
       if (!mapRef.current) {
         mapRef.current = map;
       }
+      setMapZoom(map.getZoom());
+      setMapCenterLat(map.getCenter().lat);
     }, [map]);
 
     useMapEvents({
+      zoomend() {
+        setMapZoom(map.getZoom());
+      },
+
+      moveend() {
+        setMapCenterLat(map.getCenter().lat);
+      },
+
       mousedown(e) {
         const isAdd = e.originalEvent.shiftKey;
         const isRemove = e.originalEvent.altKey || e.originalEvent.metaKey || e.originalEvent.ctrlKey;
@@ -680,12 +708,25 @@ export default function RegionsPage() {
           ))}
 
         {userLocation && (
-          <Marker 
+          <Marker
             position={userLocation}
             icon={currentLocationIcon}
             interactive={false}
           />
         )}
+
+        {restaurants?.map((restaurant) => (
+          <CircleMarker
+            key={restaurant.id}
+            center={[restaurant.location_coordinates.lat, restaurant.location_coordinates.long]}
+            radius={4}
+            pathOptions={{ color: '#1d4ed8', weight: 1, fillColor: '#3b82f6', fillOpacity: 0.9 }}
+          >
+            <Tooltip direction="top" offset={[0, -4]} permanent={showRestaurantNames} opacity={1}>
+              {restaurant.name}
+            </Tooltip>
+          </CircleMarker>
+        ))}
 
           {tempHexes.map((hex) => {
             const childrenH9 = h3.cellToChildren(hex, 9);
