@@ -9,6 +9,7 @@ export interface Modules {
     payment_gateway: string
     razorpay_key_id?: string | null
     razorpay_key_secret?: string | null
+    razorpay_webhook_secret?: string | null
     stripe_key_id?: string | null
     stripe_key_secret?: string | null
     paypal_key_id?: string | null

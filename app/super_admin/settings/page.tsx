@@ -339,6 +339,22 @@ export default function ModuleConfigPage() {
                                     className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
                                 />
                             </div>
+                            <div className="space-y-2 md:col-span-2">
+                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Webhook Secret</label>
+                                <input
+                                    type="password"
+                                    value={config.razorpay_webhook_secret || ''}
+                                    onChange={(e) => handleInputChange('razorpay_webhook_secret', e.target.value)}
+                                    onBlur={(e) => handleInputChange('razorpay_webhook_secret', e.target.value)}
+                                    placeholder="Secret shown when you create the webhook in Razorpay"
+                                    className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                />
+                                <p className="text-xs text-slate-500 dark:text-slate-400">
+                                    In Razorpay Dashboard &rarr; Settings &rarr; Webhooks, add a webhook with URL{' '}
+                                    <code className="font-mono">{`${process.env.NEXT_PUBLIC_API_URL || ''}/webhooks/razorpay`}</code>,
+                                    subscribe to the <code className="font-mono">order.paid</code> event, and paste the secret it gives you here.
+                                </p>
+                            </div>
                         </div>
                     </div>
                 )}
