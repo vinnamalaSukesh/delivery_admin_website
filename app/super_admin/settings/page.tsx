@@ -309,6 +309,105 @@ export default function ModuleConfigPage() {
                         </div>
                     </div>
                 </div>
+
+                {config.payment_gateway === 'razorpay' && (
+                    <div className="mt-6 border border-slate-200 dark:border-slate-700 rounded-xl p-4 space-y-4">
+                        <div className="flex items-center gap-2 mb-2">
+                            <Key className="text-blue-500" size={18} />
+                            <h5 className="font-semibold text-slate-800 dark:text-slate-200 text-sm">Razorpay Credentials</h5>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Key ID</label>
+                                <input
+                                    type="text"
+                                    value={config.razorpay_key_id || ''}
+                                    onChange={(e) => handleInputChange('razorpay_key_id', e.target.value)}
+                                    onBlur={(e) => handleInputChange('razorpay_key_id', e.target.value)}
+                                    placeholder="rzp_live_xxxxxxxx"
+                                    className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Key Secret</label>
+                                <input
+                                    type="password"
+                                    value={config.razorpay_key_secret || ''}
+                                    onChange={(e) => handleInputChange('razorpay_key_secret', e.target.value)}
+                                    onBlur={(e) => handleInputChange('razorpay_key_secret', e.target.value)}
+                                    placeholder="Your Razorpay key secret"
+                                    className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                />
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {config.payment_gateway === 'stripe' && (
+                    <div className="mt-6 border border-slate-200 dark:border-slate-700 rounded-xl p-4 space-y-4">
+                        <div className="flex items-center gap-2 mb-2">
+                            <Key className="text-violet-500" size={18} />
+                            <h5 className="font-semibold text-slate-800 dark:text-slate-200 text-sm">Stripe Credentials</h5>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Publishable Key</label>
+                                <input
+                                    type="text"
+                                    value={config.stripe_key_id || ''}
+                                    onChange={(e) => handleInputChange('stripe_key_id', e.target.value)}
+                                    onBlur={(e) => handleInputChange('stripe_key_id', e.target.value)}
+                                    placeholder="pk_live_xxxxxxxx"
+                                    className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Secret Key</label>
+                                <input
+                                    type="password"
+                                    value={config.stripe_key_secret || ''}
+                                    onChange={(e) => handleInputChange('stripe_key_secret', e.target.value)}
+                                    onBlur={(e) => handleInputChange('stripe_key_secret', e.target.value)}
+                                    placeholder="sk_live_xxxxxxxx"
+                                    className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                />
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {config.payment_gateway === 'paypal' && (
+                    <div className="mt-6 border border-slate-200 dark:border-slate-700 rounded-xl p-4 space-y-4">
+                        <div className="flex items-center gap-2 mb-2">
+                            <Key className="text-sky-500" size={18} />
+                            <h5 className="font-semibold text-slate-800 dark:text-slate-200 text-sm">PayPal Credentials</h5>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Client ID</label>
+                                <input
+                                    type="text"
+                                    value={config.paypal_key_id || ''}
+                                    onChange={(e) => handleInputChange('paypal_key_id', e.target.value)}
+                                    onBlur={(e) => handleInputChange('paypal_key_id', e.target.value)}
+                                    placeholder="Your PayPal live client ID"
+                                    className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Client Secret</label>
+                                <input
+                                    type="password"
+                                    value={config.paypal_key_secret || ''}
+                                    onChange={(e) => handleInputChange('paypal_key_secret', e.target.value)}
+                                    onBlur={(e) => handleInputChange('paypal_key_secret', e.target.value)}
+                                    placeholder="Your PayPal live client secret"
+                                    className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                />
+                            </div>
+                        </div>
+                    </div>
+                )}
             </section>
 
             {/* --- SECTION 3: SUPPORT CONTACT --- */}

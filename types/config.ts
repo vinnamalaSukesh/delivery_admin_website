@@ -7,6 +7,12 @@ export interface Modules {
     take_away_allowed: boolean
     table_booking_allowed: boolean
     payment_gateway: string
+    razorpay_key_id?: string | null
+    razorpay_key_secret?: string | null
+    stripe_key_id?: string | null
+    stripe_key_secret?: string | null
+    paypal_key_id?: string | null
+    paypal_key_secret?: string | null
     theme: string
     support_email: string
     support_phone: string
