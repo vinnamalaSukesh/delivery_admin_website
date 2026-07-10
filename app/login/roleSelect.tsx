@@ -5,6 +5,7 @@ import { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/auth";
 import { User } from '../../types/auth'
+import api from '@/components/request'
 
 export default function RoleSelect({ user }: { user: User }) {
   const router = useRouter();
@@ -93,12 +94,12 @@ export default function RoleSelect({ user }: { user: User }) {
           </div>
 
           <div className="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800 flex justify-center">
-            <button 
+            <button
               onClick={() => {
-                fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/logout`, { method: "GET" });
-                useAuthStore.getState().clearUser();
+                api.get('/auth/logout');
+                useAuthStore.getState().clearAuth();
                 router.push('/login');
-                window.location.reload(); 
+                window.location.reload();
               }}
               className="flex items-center gap-2 text-xs font-bold text-slate-400 hover:text-red-500 transition-colors"
             >

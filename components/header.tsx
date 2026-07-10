@@ -10,26 +10,19 @@ import { toast } from 'sonner';
 import { useTheme } from 'next-themes';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faDashboard, faMoon, faSun } from '@fortawesome/free-solid-svg-icons';
+import api from '@/components/request';
 
 export default function Header() {
-  const { user, clearUser } = useAuthStore();
+  const { user, clearAuth } = useAuthStore();
   const router = useRouter();
   const {theme, setTheme} = useTheme()
 
   const handleLogout = async () => {
     try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/auth/logout`,
-        {
-          method: "GET",
-          credentials: "include",
-        }
-      );
-      if (response.ok) {
-        clearUser();
-        toast.success("Logged out successfully");
-        router.push('/');
-      }
+      await api.get('/auth/logout');
+      clearAuth();
+      toast.success("Logged out successfully");
+      router.push('/');
     } catch (error) {
       console.error("Error logging out:", error);
       toast.error("Failed to logout");
@@ -211,23 +204,14 @@ const UserMenu = ({ user, logout }: { user: UserType; logout: () => void }) => {
 };
 
 export const LandingPageHeader = () => {
-  const { user, clearUser } = useAuthStore();
+  const { user, clearAuth } = useAuthStore();
   const router = useRouter();
   const {theme, setTheme} = useTheme()
   const handleLogout = async () => {
     try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/auth/logout`,
-        {
-          method: "GET",
-          credentials: "include",
-        }
-      );
-
-      if (response.ok) {
-        clearUser();
-        toast.success("Logged out successfully");
-      }
+      await api.get('/auth/logout');
+      clearAuth();
+      toast.success("Logged out successfully");
     } catch (error) {
       console.error("Error logging out:", error);
       toast.error("Failed to logout");

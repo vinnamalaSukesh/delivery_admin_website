@@ -5,25 +5,21 @@ import { IconDefinition } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useAuthStore } from '@/store/auth';
 import Link from 'next/link';
+import api from '@/components/request';
 
-export function Sidebar({ sidebarGroups, role = "Admin" }: { 
+export function Sidebar({ sidebarGroups, role = "Admin" }: {
   sidebarGroups: { title: string; items: { name: string; href: string; icon: IconDefinition; }[]; }[];
   role?: string;
 }) {
   const router = useRouter();
-  const { clearUser } = useAuthStore()
+  const { clearAuth } = useAuthStore()
 
   const handleLogout = async () => {
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/logout`, {
-        method: "GET",
-        credentials: "include",
-      });
-      if (response.ok) {
-        clearUser();
-        toast.success("Logged out successfully");
-        router.push('/');
-      }
+      await api.get('/auth/logout');
+      clearAuth();
+      toast.success("Logged out successfully");
+      router.push('/');
     } catch (error) {
       console.error("Error logging out:", error);
       toast.error("Failed to logout");

@@ -7,9 +7,10 @@ import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/auth';
 import Link from 'next/link';
+import api from '@/components/request';
 
 export default function LoginForm() {
-    const { setUser } = useAuthStore();
+    const { setUser, setAuth } = useAuthStore();
     const [isLogin, setIsLogin] = useState(true);
     const router = useRouter();
 
@@ -50,25 +51,16 @@ export default function LoginForm() {
 
   const loginMutation = useMutation({
     mutationFn: async (credentials: { email: string; password: string }) => {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify(credentials),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || "Login failed");
-      return data;
+      const response = await api.post("/auth/login", credentials);
+      return response.data;
     },
-    onSuccess: async () => {
+    onSuccess: async (data) => {
       toast.success("Login successful!");
+      setAuth(null, data.access_token, data.refresh_token);
       try {
-        const profileResponse = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/profile`, {
-          method: "GET",
-          credentials: "include",
-        });
-        const profileData = await profileResponse.json();
-        if (profileResponse.ok && profileData) {
+        const profileResponse = await api.get("/auth/profile");
+        const profileData = profileResponse.data;
+        if (profileData) {
           setUser(profileData);
           localStorage.setItem("userRole", profileData.roles[0]);
           router.push(getMapppedRoute(profileData.roles[0]));
@@ -82,15 +74,8 @@ export default function LoginForm() {
 
   const registerMutation = useMutation({
     mutationFn: async (userData: { name: string; email: string; phone: string; password: string }) => {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/seller`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify(userData),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || "Registration failed");
-      return data;
+      const response = await api.post("/auth/seller", userData);
+      return response.data;
     },
     onSuccess: () => {
       toast.success("Registration successful! Please login.");

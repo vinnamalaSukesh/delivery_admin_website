@@ -722,6 +722,30 @@ export default function ModuleConfigPage() {
                                     className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
                                 />
                             </div>
+                            <div className="space-y-2">
+                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                    Use TLS/SSL
+                                </label>
+                                <div className="flex items-center h-[42px]">
+                                    <button
+                                        onClick={() => handleToggle('redis_ssl')}
+                                        disabled={mutation.isPending}
+                                        className={`
+                                            relative inline-flex h-7 w-12 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2
+                                            ${mutation.isPending ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
+                                            ${config.redis_ssl ? 'bg-red-500' : 'bg-slate-300 dark:bg-slate-600'}
+                                        `}
+                                    >
+                                        <span
+                                            className={`
+                                                inline-block h-5 w-5 transform rounded-full bg-white transition-transform
+                                                ${config.redis_ssl ? 'translate-x-6' : 'translate-x-1'}
+                                            `}
+                                        />
+                                    </button>
+                                    <span className="ml-3 text-xs text-slate-500 dark:text-slate-400">Required for Upstash, Redis Cloud, etc.</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
 

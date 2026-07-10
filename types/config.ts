@@ -31,6 +31,7 @@ export interface Modules {
     redis_host: string
     redis_port: number
     redis_password?: string | null
+    redis_ssl: boolean
     celery_location: 'localhost' | 'docker' | 'external'
     celery_broker_url?: string | null
     file_storage_location: 'docker' | 'external'

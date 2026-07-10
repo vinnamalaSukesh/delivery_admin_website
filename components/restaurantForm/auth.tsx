@@ -1,6 +1,5 @@
 'use client'
 import { useMutation } from '@tanstack/react-query';
-import axios from 'axios';
 import { useEffect, useRef, useState } from 'react';
 import { FormInput } from '../formInput';
 import { faEdit, faEnvelope, faL, faPhone, faUser } from '@fortawesome/free-solid-svg-icons';
@@ -125,7 +124,7 @@ function AuthDetails({ formDetails, setFormDetails, type = "seller" }: {
 
     const sendSellerOtpMutation = useMutation({
         mutationFn: async (phone: string) => {
-            const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/auth/send-otp`, { phone_number: phone });
+            const res = await api.post('/auth/send-otp', { phone_number: phone });
             return res.data;
         },
         onSuccess: () => {
@@ -140,7 +139,7 @@ function AuthDetails({ formDetails, setFormDetails, type = "seller" }: {
 
     const sendStoreManagerOtpMutation = useMutation({
         mutationFn: async (phone: string) => {
-            const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/auth/send-otp`, { phone_number: phone });
+            const res = await api.post('/auth/send-otp', { phone_number: phone });
             return res.data;
         },
         onSuccess: () => {
@@ -155,12 +154,11 @@ function AuthDetails({ formDetails, setFormDetails, type = "seller" }: {
 
     const verifySellerOtpMutation = useMutation({
         mutationFn: async (data: { phone: string; otp: string }) => {
-            const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/auth/verify-otp`,
-                { phone_number: data.phone, otp_code: data.otp }, { withCredentials: true });
+            const res = await api.post('/auth/verify-otp', { phone_number: data.phone, otp_code: data.otp });
             return res.data;
         },
         onSuccess: () => {
-            fetchSellerProfile(); 
+            fetchSellerProfile();
         },
         onError: (error) => {
             console.error("Seller OTP verification failed", error);
@@ -170,8 +168,7 @@ function AuthDetails({ formDetails, setFormDetails, type = "seller" }: {
 
     const verifyStoreManagerOtpMutation = useMutation({
         mutationFn: async (data: { phone: string; otp: string }) => {
-            const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/auth/verify-otp`,
-                { phone_number: data.phone, otp_code: data.otp }, { withCredentials: true });
+            const res = await api.post('/auth/verify-otp', { phone_number: data.phone, otp_code: data.otp });
             return res.data;
         },
         onSuccess: () => {
@@ -192,7 +189,7 @@ function AuthDetails({ formDetails, setFormDetails, type = "seller" }: {
                 password: data.password,
                 role: "seller"
             };
-            const res = await api.post(`/food/seller`, payload, { withCredentials: true });
+            const res = await api.post(`/food/seller`, payload);
             return res;
         },
         onSuccess: () => {
@@ -214,7 +211,7 @@ function AuthDetails({ formDetails, setFormDetails, type = "seller" }: {
                 password: data.password,
                 role: "store_manager"
             };
-            const res = await api.post(`/food/seller`, payload, { withCredentials: true });
+            const res = await api.post(`/food/seller`, payload);
             return res;
         },
         onSuccess: () => {
