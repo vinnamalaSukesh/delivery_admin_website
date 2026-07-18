@@ -18,7 +18,6 @@ import { z } from 'zod';
 function Page() {
   const [formDetails, setFormDetails] = useState<z.infer<typeof RestaurantForm>>({
     user_id: '',
-    store_manager_id: '',
     business_type: "external_merchant",
     franchise_fee: 0,
     name: "Coastal Curries - Mangalorean Flavors",
@@ -188,10 +187,9 @@ function Page() {
               )}
             </div>
           </div>
-          <AuthDetails 
-            formDetails={formDetails} 
-            setFormDetails={setFormDetails} 
-            type={formDetails.business_type === 'proprietary_outlet' ? 'store_manager' : 'seller'} 
+          <AuthDetails
+            formDetails={formDetails}
+            setFormDetails={setFormDetails}
           />
         </div>
       ) : steps[tab] === 'Basic Info' ? <BasicInfo formDetails={formDetails} setFormDetails={setFormDetails} /> 

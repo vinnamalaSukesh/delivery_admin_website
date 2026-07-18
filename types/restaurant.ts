@@ -92,6 +92,8 @@ export interface RestaurantDetail {
     restaurant_id: string
     store_id: string
     store_code: string
+    owner: string;
+    store_managers: string[];
     business_type: string;
     full_address: string;
     landmark: string;

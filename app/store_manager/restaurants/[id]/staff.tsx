@@ -4,7 +4,7 @@ import api from '@/components/request'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useParams } from 'next/navigation'
 import React, { useState } from 'react'
-import { UserPlus, Trash2, User, Mail, Phone, Lock, Shield, Loader2 } from 'lucide-react'
+import { UserPlus, Trash2, User, Mail, Phone, Lock, Loader2 } from 'lucide-react'
 
 interface StaffMember {
   name: string;
@@ -23,7 +23,6 @@ function Staff() {
     email: '',
     phone: '',
     password: '',
-    role: 'staff'
   });
 
   const { data: staffList, isLoading } = useQuery<StaffMember[]>({
@@ -42,7 +41,7 @@ function Staff() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['restaurantStaff', id] });
       setIsAdding(false);
-      setFormData({ name: '', email: '', phone: '', password: '', role: 'staff' });
+      setFormData({ name: '', email: '', phone: '', password: '' });
     },
     onError: (error: any) => {
       alert(error.response?.data?.detail || 'Failed to add staff');
@@ -147,22 +146,6 @@ function Staff() {
                   className="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-slate-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none transition-all"
                   placeholder="••••••••"
                 />
-              </div>
-            </div>
-
-            <div className="space-y-1 md:col-span-2">
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Role</label>
-              <div className="relative">
-                <Shield className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
-                <select
-                  value={formData.role}
-                  onChange={e => setFormData({ ...formData, role: e.target.value })}
-                  className="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-slate-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 outline-none transition-all appearance-none"
-                >
-                  <option value="staff">Staff</option>
-                  <option value="manager">Manager</option>
-                  <option value="admin">Admin</option>
-                </select>
               </div>
             </div>
 

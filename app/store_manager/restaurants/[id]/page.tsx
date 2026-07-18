@@ -349,7 +349,7 @@ function RestaurantDetailPage() {
             {['Menu', 'Orders', 'Reviews', 'Gallery', 'Staff'].map((section) => (
               <button 
                 key={section}
-                onClick={() => router.push(`/seller/restaurants/${id}?tab=${section.toLowerCase()}`)} 
+                onClick={() => router.push(`/store_manager/restaurants/${id}?tab=${section.toLowerCase()}`)} 
                 className={`
                   px-10 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 ease-in-out
                   ${

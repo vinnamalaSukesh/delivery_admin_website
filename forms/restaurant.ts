@@ -2,7 +2,6 @@ import { z } from "zod";
 
 export const RestaurantForm = z.object({
     user_id: z.string().optional(),
-    store_manager_id: z.string().optional(),
     business_type: z.string().min(1, "Business type is required"),
     name: z.string().min(1, "Restaurant name is required"),
     description: z.string().min(1, "Description is required"),

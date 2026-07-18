@@ -15,6 +15,7 @@ import Reviews from "./reviews";
 import { useRouter } from "next/navigation";
 const MenuSection = dynamic(()=> import("./menu"))
 const EditDetails = dynamic(()=> import('./edit'))
+const Staff = dynamic(()=> import('./staff'))
 
 const SectionTitle = ({ icon: Icon, title }: { icon: any, title: string }) => (
   <div className="flex items-center gap-2 mb-4 pb-2 border-b border-gray-200 dark:border-gray-700">
@@ -55,7 +56,7 @@ function RestaurantDetailPage() {
   const queryClient = useQueryClient();
   const [edit, setEdit] = useState(false);
   const [role, setRole] = useState('');
-  const [tab, setTab] = useState<'menu' | 'orders' | 'reviews' | 'gallery'>('menu');
+  const [tab, setTab] = useState<'menu' | 'orders' | 'reviews' | 'gallery' | 'staff'>('menu');
   const router = useRouter();
   const searchParams = useSearchParams();
   
@@ -338,7 +339,7 @@ function RestaurantDetailPage() {
 
         <div className="flex items-center justify-start my-8">
           <div className="p-1 bg-gray-100 dark:bg-slate-800 rounded-xl inline-flex shadow-inner">
-            {['Orders', 'Reviews', 'Gallery'].map((section) => (
+            {['Orders', 'Reviews', 'Gallery', 'Staff'].map((section) => (
               <button 
                 key={section}
                 onClick={() => router.push(`/seller/restaurants/${id}?tab=${section.toLowerCase()}`)} 
@@ -359,6 +360,7 @@ function RestaurantDetailPage() {
 
         {tab === 'orders' ? <Orders />
         :tab === 'reviews' ? <Reviews />
+        :tab === 'staff' ? <Staff restaurantId={restaurant.restaurant_id} />
         :tab === 'gallery' ?
         <div className="mt-6 mb-12 bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 p-6">
           <div className="space-y-8">
