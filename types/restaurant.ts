@@ -64,6 +64,12 @@ export interface RestaurantForm {
   verified?: boolean;
 }
 
+export interface CommissionHistoryEntry {
+  commission: number;
+  updated_by: string;
+  updated_at: string;
+}
+
 export interface RestaurantMapPoint {
   id: string;
   name: string;
@@ -132,6 +138,7 @@ export interface RestaurantDetail {
     fssai_certificate: string;
     gst_number: string;
     commission_rate: number;
+    commission_history: CommissionHistoryEntry[];
     account_holder_name: string;
     account_number: string;
     bank_name: string;

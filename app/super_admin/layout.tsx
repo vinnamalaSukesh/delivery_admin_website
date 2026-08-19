@@ -1,7 +1,7 @@
 import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBell, faSearch, faTag } from '@fortawesome/free-solid-svg-icons';
-import { faChartLine, faMapMarkedAlt, faUserShield, faStore, faClipboardCheck, faUtensils, faLeaf, faMoneyBillWave, faCogs } from '@fortawesome/free-solid-svg-icons';
+import { faChartLine, faMapMarkedAlt, faUserShield, faStore, faClipboardCheck, faUtensils, faLeaf, faMoneyBillWave, faCogs, faHistory } from '@fortawesome/free-solid-svg-icons';
 import { Sidebar } from '@/components/sideBar';
 
 const sidebarGroups = [
@@ -37,6 +37,12 @@ const sidebarGroups = [
       { name: "Payouts", href: "/super_admin/payouts", icon: faMoneyBillWave },
       { name: "Global Settings", href: "/super_admin/settings", icon: faCogs },
       { name: "Coupons" , href: "/super_admin/coupons", icon: faTag },
+    ]
+  },
+  {
+    title: "Compliance",
+    items: [
+      { name: "Audit Log", href: "/super_admin/audit-log", icon: faHistory },
     ]
   }
 ];

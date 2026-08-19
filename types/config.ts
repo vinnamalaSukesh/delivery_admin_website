@@ -12,8 +12,10 @@ export interface Modules {
     razorpay_webhook_secret?: string | null
     stripe_key_id?: string | null
     stripe_key_secret?: string | null
+    stripe_webhook_secret?: string | null
     paypal_key_id?: string | null
     paypal_key_secret?: string | null
+    paypal_webhook_id?: string | null
     theme: string
     support_email: string
     support_phone: string
@@ -48,4 +50,10 @@ export interface Modules {
     azure_connection_string?: string | null
     azure_container_name?: string | null
     cloudinary_cloud_name?: string | null
+    llm_location: 'docker' | 'external'
+    llm_provider?: 'groq' | 'openrouter' | 'gemini' | 'openai' | null
+    llm_api_key?: string | null
+    llm_base_url?: string | null
+    llm_text_model: string
+    llm_image_model: string
 }

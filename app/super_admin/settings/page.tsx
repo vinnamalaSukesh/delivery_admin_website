@@ -2,7 +2,7 @@
 
 import api from '@/components/request';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import {  ShoppingBag, CalendarCheck, Loader2, AlertCircle, Palette, Check, CreditCard, Mail, Phone, MessageCircle, Globe, Clock, Youtube, Instagram, Facebook, Settings2, DollarSign, MapPin, Twitter, Truck, ShoppingBasket, Pill, UploadCloud, Server, Database, HardDrive, Cloud, Key, FolderOpen } from 'lucide-react';
+import {  ShoppingBag, CalendarCheck, Loader2, AlertCircle, Palette, Check, CreditCard, Mail, Phone, MessageCircle, Globe, Clock, Youtube, Instagram, Facebook, Settings2, DollarSign, MapPin, Twitter, Truck, ShoppingBasket, Pill, UploadCloud, Server, Database, HardDrive, Cloud, Key, FolderOpen, Bot } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useConfigStore } from '../../../store/config';
 import { Modules } from '@/types/config';
@@ -388,6 +388,22 @@ export default function ModuleConfigPage() {
                                     className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
                                 />
                             </div>
+                            <div className="space-y-2 md:col-span-2">
+                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Webhook Secret</label>
+                                <input
+                                    type="password"
+                                    value={config.stripe_webhook_secret || ''}
+                                    onChange={(e) => handleInputChange('stripe_webhook_secret', e.target.value)}
+                                    onBlur={(e) => handleInputChange('stripe_webhook_secret', e.target.value)}
+                                    placeholder="Secret shown when you create the endpoint in Stripe"
+                                    className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                />
+                                <p className="text-xs text-slate-500 dark:text-slate-400">
+                                    In Stripe Dashboard &rarr; Developers &rarr; Webhooks, add an endpoint with URL{' '}
+                                    <code className="font-mono">{`${process.env.NEXT_PUBLIC_API_URL || ''}/webhooks/stripe`}</code>,
+                                    subscribe to the <code className="font-mono">payment_intent.succeeded</code> event, and paste the signing secret it gives you here.
+                                </p>
+                            </div>
                         </div>
                     </div>
                 )}
@@ -420,6 +436,22 @@ export default function ModuleConfigPage() {
                                     placeholder="Your PayPal live client secret"
                                     className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
                                 />
+                            </div>
+                            <div className="space-y-2 md:col-span-2">
+                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Webhook ID</label>
+                                <input
+                                    type="text"
+                                    value={config.paypal_webhook_id || ''}
+                                    onChange={(e) => handleInputChange('paypal_webhook_id', e.target.value)}
+                                    onBlur={(e) => handleInputChange('paypal_webhook_id', e.target.value)}
+                                    placeholder="ID shown when you create the webhook in PayPal"
+                                    className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                />
+                                <p className="text-xs text-slate-500 dark:text-slate-400">
+                                    In PayPal Developer Dashboard &rarr; your app &rarr; Webhooks, add a webhook with URL{' '}
+                                    <code className="font-mono">{`${process.env.NEXT_PUBLIC_API_URL || ''}/webhooks/paypal`}</code>,
+                                    subscribe to the <code className="font-mono">PAYMENT.CAPTURE.COMPLETED</code> event, and paste the webhook ID it gives you here.
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -1095,6 +1127,186 @@ export default function ModuleConfigPage() {
                             <p className="text-sm text-slate-600 dark:text-slate-400">Files will be stored locally inside the Docker volume. No external credentials needed.</p>
                         </div>
                     )}
+                </div>
+            </section>
+
+            {/* --- SECTION 7b: AI / LLM CONFIGURATION --- */}
+            <section className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 shadow-sm">
+                <div className="flex items-start gap-4 mb-6">
+                    <div className="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 text-indigo-500">
+                        <Bot size={24} />
+                    </div>
+                    <div>
+                        <h3 className="font-bold text-slate-800 dark:text-slate-200 text-lg">AI / LLM Configuration</h3>
+                        <p className="text-sm text-slate-500 dark:text-slate-400">
+                            Configure the text and vision models powering the AI assistant.
+                        </p>
+                    </div>
+                </div>
+
+                <div className="space-y-6">
+                    {/* Location toggle */}
+                    <div className="flex gap-3">
+                        {(['docker', 'external'] as const).map((loc) => (
+                            <button
+                                key={loc}
+                                onClick={() => {
+                                    if (config.llm_location === loc) return;
+                                    setConfig({
+                                        ...config,
+                                        llm_location: loc,
+                                        llm_provider: loc === 'docker' ? null : config.llm_provider,
+                                    });
+                                }}
+                                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl border-2 text-sm font-semibold transition-all ${
+                                    config.llm_location === loc
+                                        ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-700 dark:text-indigo-300'
+                                        : 'border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-600'
+                                }`}
+                            >
+                                {loc === 'docker' ? <Server size={16} /> : <Cloud size={16} />}
+                                {loc === 'docker' ? 'Docker / Local' : 'External Provider'}
+                            </button>
+                        ))}
+                    </div>
+
+                    {config.llm_location === 'docker' && (
+                        <div className="space-y-4">
+                            <div className="flex items-center gap-3 p-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl">
+                                <Server className="text-slate-400 shrink-0" size={18} />
+                                <p className="text-sm text-slate-600 dark:text-slate-400">Uses a self-hosted OpenAI-compatible endpoint (e.g. Ollama). No API key required.</p>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div className="space-y-2">
+                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Base URL (Optional)</label>
+                                    <input
+                                        type="text"
+                                        value={config.llm_base_url || ''}
+                                        onChange={(e) => handleInputChange('llm_base_url', e.target.value)}
+                                        onBlur={(e) => handleInputChange('llm_base_url', e.target.value)}
+                                        placeholder="http://localhost:11434/v1"
+                                        className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Text Model</label>
+                                    <input
+                                        type="text"
+                                        value={config.llm_text_model || ''}
+                                        onChange={(e) => handleInputChange('llm_text_model', e.target.value)}
+                                        onBlur={(e) => handleInputChange('llm_text_model', e.target.value)}
+                                        placeholder="qwen2.5:7b-instruct"
+                                        className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Vision Model</label>
+                                    <input
+                                        type="text"
+                                        value={config.llm_image_model || ''}
+                                        onChange={(e) => handleInputChange('llm_image_model', e.target.value)}
+                                        onBlur={(e) => handleInputChange('llm_image_model', e.target.value)}
+                                        placeholder="qwen2.5vl:7b"
+                                        className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {config.llm_location === 'external' && (
+                        <div className="space-y-6">
+                            <div className="space-y-2">
+                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Provider</label>
+                                <select
+                                    value={config.llm_provider || ''}
+                                    onChange={(e) => setConfig({
+                                        ...config,
+                                        llm_provider: (e.target.value as Modules['llm_provider']) || null,
+                                    })}
+                                    className="w-full max-w-xs px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                >
+                                    <option value="" disabled>Select a provider</option>
+                                    <option value="groq">Groq</option>
+                                    <option value="openrouter">OpenRouter</option>
+                                    <option value="gemini">Google Gemini</option>
+                                    <option value="openai">OpenAI</option>
+                                </select>
+                            </div>
+
+                            {config.llm_provider && (
+                                <div className="border border-slate-200 dark:border-slate-700 rounded-xl p-4 space-y-4">
+                                    <div className="flex items-center gap-2 mb-2">
+                                        <Key className="text-indigo-500" size={18} />
+                                        <h5 className="font-semibold text-slate-800 dark:text-slate-200 text-sm">
+                                            {config.llm_provider === 'groq' ? 'Groq' : config.llm_provider === 'openrouter' ? 'OpenRouter' : config.llm_provider === 'gemini' ? 'Google Gemini' : 'OpenAI'} Credentials
+                                        </h5>
+                                    </div>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div className="space-y-2 md:col-span-2">
+                                            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">API Key</label>
+                                            <input
+                                                type="password"
+                                                value={config.llm_api_key || ''}
+                                                onChange={(e) => handleInputChange('llm_api_key', e.target.value)}
+                                                onBlur={(e) => handleInputChange('llm_api_key', e.target.value)}
+                                                placeholder="Your provider API key"
+                                                className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Text Model</label>
+                                            <input
+                                                type="text"
+                                                value={config.llm_text_model || ''}
+                                                onChange={(e) => handleInputChange('llm_text_model', e.target.value)}
+                                                onBlur={(e) => handleInputChange('llm_text_model', e.target.value)}
+                                                placeholder="e.g. gemini-2.5-flash"
+                                                className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Vision Model</label>
+                                            <input
+                                                type="text"
+                                                value={config.llm_image_model || ''}
+                                                onChange={(e) => handleInputChange('llm_image_model', e.target.value)}
+                                                onBlur={(e) => handleInputChange('llm_image_model', e.target.value)}
+                                                placeholder="e.g. gemini-2.5-flash"
+                                                className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                            />
+                                        </div>
+                                        <div className="space-y-2 md:col-span-2">
+                                            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                                Base URL Override <span className="text-slate-400 font-normal">(optional)</span>
+                                            </label>
+                                            <input
+                                                type="text"
+                                                value={config.llm_base_url || ''}
+                                                onChange={(e) => handleInputChange('llm_base_url', e.target.value)}
+                                                onBlur={(e) => handleInputChange('llm_base_url', e.target.value)}
+                                                placeholder="Leave empty to use the provider's default endpoint"
+                                                className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {!config.llm_provider && (
+                                <div className="flex items-center gap-3 p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl">
+                                    <AlertCircle className="text-amber-500 shrink-0" size={18} />
+                                    <p className="text-sm text-amber-800 dark:text-amber-200">Select a provider above to configure its API key and models.</p>
+                                </div>
+                            )}
+                        </div>
+                    )}
+
+                    <div className="p-4 bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 rounded-xl">
+                        <p className="text-sm text-indigo-800 dark:text-indigo-200">
+                            <strong>Note:</strong> After changing these settings, restart the server for the new model configuration to take effect.
+                        </p>
+                    </div>
                 </div>
             </section>
 

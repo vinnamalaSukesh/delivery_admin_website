@@ -3,7 +3,7 @@
 import api from "@/components/request";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useParams } from "next/navigation";
-import { MapPin, Clock, Star, CheckCircle2, XCircle, Utensils, Banknote, Building2, Image as ImageIcon,ShieldCheck, AlertCircle, LayoutGrid, CheckCircle,AlertTriangle,ChevronDown } from "lucide-react";
+import { MapPin, Clock, Star, CheckCircle2, XCircle, Utensils, Banknote, Building2, Image as ImageIcon,ShieldCheck, AlertCircle, LayoutGrid, CheckCircle,AlertTriangle,ChevronDown, History } from "lucide-react";
 import { useEffect, useState } from "react";
 import { RestaurantDetail } from "@/types/restaurant";
 
@@ -44,6 +44,7 @@ function RestaurantDetailPage() {
   const params = useParams();
   const id = params.id;
   const [status, setStatus] = useState<string>('');
+  const [commissionInput, setCommissionInput] = useState<string>('');
   const queryClient = useQueryClient();
     
   const { data: restaurant, isLoading, isError } = useQuery<RestaurantDetail>({
@@ -104,6 +105,31 @@ function RestaurantDetailPage() {
       updateStatusMutation.mutate(status);
     }
   }, [status]);
+
+  useEffect(() => {
+    if (restaurant) {
+      setCommissionInput(String(restaurant.commission_rate ?? 0));
+    }
+  }, [restaurant?.commission_rate]);
+
+  const updateCommissionMutation = useMutation({
+    mutationFn: async (commission_rate: number) => {
+      const res = await api.put(`/food/restaurant/${restaurant?.restaurant_id}/commission`, { commission_rate });
+      if (res.status === 200) {
+        queryClient.invalidateQueries({ queryKey: ['adminRestaurant', id] });
+        return res.data;
+      } else {
+        throw new Error('Failed to update commission rate');
+      }
+    },
+  });
+
+  const handleCommissionSave = () => {
+    const parsed = parseFloat(commissionInput);
+    if (!isNaN(parsed) && parsed >= 0) {
+      updateCommissionMutation.mutate(parsed);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -323,11 +349,66 @@ function RestaurantDetailPage() {
               <InfoRow label="FSSAI Number" value={restaurant.fssai_number} />
               <InfoRow label="FSSAI Certificate" value={restaurant.fssai_certificate} isLink />
               <div className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-800">
-                <div className="flex justify-between items-center">
-                   <span className="text-sm font-medium text-gray-700 dark:text-gray-200">Commission Rate</span>
-                   <span className="text-lg font-bold text-brand-600">{restaurant.commission_rate}%</span>
+                <span className="text-sm font-medium text-gray-700 dark:text-gray-200">Commission Rate</span>
+                <div className="flex items-center gap-2 mt-2">
+                  <div className="relative flex-1">
+                    <input
+                      type="number"
+                      min={0}
+                      step="0.01"
+                      className="w-full px-3 py-2 pr-7 text-sm border border-gray-300 dark:border-gray-700 rounded-md bg-white dark:bg-slate-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                      value={commissionInput}
+                      onChange={(e) => setCommissionInput(e.target.value)}
+                    />
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">%</span>
+                  </div>
+                  <button
+                    onClick={handleCommissionSave}
+                    disabled={updateCommissionMutation.isPending}
+                    className="px-4 py-2 text-sm font-semibold rounded-md bg-brand-600 hover:bg-brand-700 text-white disabled:opacity-50 whitespace-nowrap"
+                  >
+                    {updateCommissionMutation.isPending ? "Updating..." : "Update"}
+                  </button>
                 </div>
+                {updateCommissionMutation.isError && (
+                  <p className="text-xs text-red-500 mt-1">Failed to update commission rate. Please try again.</p>
+                )}
+                {updateCommissionMutation.isSuccess && (
+                  <p className="text-xs text-green-600 mt-1">Commission rate updated.</p>
+                )}
               </div>
+            </div>
+
+            {/* Commission History Card */}
+            <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 p-6">
+              <SectionTitle icon={History} title="Commission History" />
+              {restaurant.commission_history && restaurant.commission_history.length > 0 ? (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="text-left text-gray-400 uppercase text-xs">
+                        <th className="pb-2 font-semibold">Rate</th>
+                        <th className="pb-2 font-semibold">Updated By</th>
+                        <th className="pb-2 font-semibold">Updated At</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {[...restaurant.commission_history]
+                        .slice()
+                        .reverse()
+                        .map((entry, idx) => (
+                          <tr key={idx} className="border-t border-gray-100 dark:border-gray-800">
+                            <td className="py-2 font-mono font-medium text-gray-900 dark:text-gray-100">{entry.commission}%</td>
+                            <td className="py-2 text-gray-500 dark:text-gray-400 truncate max-w-[140px]" title={entry.updated_by}>{entry.updated_by}</td>
+                            <td className="py-2 text-gray-500 dark:text-gray-400">{new Date(entry.updated_at).toLocaleString()}</td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p className="text-sm text-gray-400">No commission changes recorded yet.</p>
+              )}
             </div>
 
             {/* Bank Card */}
