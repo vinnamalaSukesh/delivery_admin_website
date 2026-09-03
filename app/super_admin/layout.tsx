@@ -1,8 +1,20 @@
-import React from 'react';
+"use client";
+
+import React, { useEffect, useRef } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBell, faSearch, faTag } from '@fortawesome/free-solid-svg-icons';
 import { faChartLine, faMapMarkedAlt, faUserShield, faStore, faClipboardCheck, faUtensils, faLeaf, faMoneyBillWave, faCogs, faHistory } from '@fortawesome/free-solid-svg-icons';
 import { Sidebar } from '@/components/sideBar';
+import api from '@/components/request';
+import { toast } from 'sonner';
+
+const SERVICE_LABELS: Record<string, string> = {
+  redis: 'Redis',
+  qdrant: 'Qdrant vector DB',
+  celery: 'Celery broker',
+  email: 'Email',
+  otp: 'OTP / SMS',
+};
 
 const sidebarGroups = [
   {
@@ -52,6 +64,29 @@ export default function SuperAdminLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const checkedRef = useRef(false);
+
+  useEffect(() => {
+    if (checkedRef.current) return;
+    checkedRef.current = true;
+
+    api
+      .get('/system/test-connections')
+      .then(({ data }) => {
+        Object.entries(SERVICE_LABELS).forEach(([key, label]) => {
+          const result = data?.[key];
+          if (result && !result.connected) {
+            toast.error(`${label} connection failed`, {
+              description: `Check the ${label} configuration in Global Settings.${result.error ? ` (${result.error})` : ''}`,
+            });
+          }
+        });
+      })
+      .catch(() => {
+        // Silently ignore - user may not be authenticated yet, or the check endpoint itself is down.
+      });
+  }, []);
+
   return (
     <div className="flex flex-col min-h-screen bg-slate-50 dark:bg-slate-950">
       <header className="h-16 ml-20 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-8 shadow-sm z-10">

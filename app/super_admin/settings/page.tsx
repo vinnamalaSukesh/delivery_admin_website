@@ -2,7 +2,7 @@
 
 import api from '@/components/request';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import {  ShoppingBag, CalendarCheck, Loader2, AlertCircle, Palette, Check, CreditCard, Mail, Phone, MessageCircle, Globe, Clock, Youtube, Instagram, Facebook, Settings2, DollarSign, MapPin, Twitter, Truck, ShoppingBasket, Pill, UploadCloud, Server, Database, HardDrive, Cloud, Key, FolderOpen, Bot } from 'lucide-react';
+import {  ShoppingBag, CalendarCheck, Loader2, AlertCircle, Palette, Check, CreditCard, Mail, Phone, MessageCircle, Globe, Clock, Youtube, Instagram, Facebook, Settings2, DollarSign, MapPin, Twitter, Truck, ShoppingBasket, Pill, UploadCloud, Server, Database, HardDrive, Cloud, Key, FolderOpen, Bot, Smartphone, Languages } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useConfigStore } from '../../../store/config';
 import { Modules } from '@/types/config';
@@ -114,7 +114,7 @@ export default function ModuleConfigPage() {
     }
 
     return (
-        <div className="p-6 max-w-5xl mx-auto space-y-8">
+        <div className="p-6 max-w-7xl mx-auto space-y-8">
             <div className="mb-8">
                 <h1 className="text-2xl font-bold text-slate-800 dark:text-white">App Configuration</h1>
                 <p className="text-slate-500 dark:text-slate-400">Manage global settings, branding, and service availability.</p>
@@ -584,6 +584,51 @@ export default function ModuleConfigPage() {
                             />
                         </div>
                     </div>
+
+                    <div className="space-y-2">
+                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                            Enabled Languages
+                        </label>
+                        <div className="relative">
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <Languages className="text-slate-400" size={18} />
+                            </div>
+                            <input
+                                type="text"
+                                value={(config.enabled_languages || []).join(', ')}
+                                onChange={(e) => setConfig({
+                                    ...config,
+                                    enabled_languages: e.target.value.split(',').map((l) => l.trim()).filter(Boolean),
+                                })}
+                                placeholder="en, es, ar"
+                                className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                            />
+                        </div>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">Comma-separated ISO language codes.</p>
+                    </div>
+
+                    <div className="space-y-2">
+                        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                            Default Language
+                        </label>
+                        <div className="relative">
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <Globe className="text-slate-400" size={18} />
+                            </div>
+                            <select
+                                value={config.default_language || 'en'}
+                                onChange={(e) => handleInputChange('default_language', e.target.value)}
+                                className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none appearance-none cursor-pointer"
+                            >
+                                {(config.enabled_languages && config.enabled_languages.length > 0
+                                    ? config.enabled_languages
+                                    : [config.default_language || 'en']
+                                ).map((lang) => (
+                                    <option key={lang} value={lang}>{lang}</option>
+                                ))}
+                            </select>
+                        </div>
+                    </div>
                 </div>
             </section>
 
@@ -700,17 +745,16 @@ export default function ModuleConfigPage() {
                             <Database className="text-red-500" size={20} />
                             <h4 className="font-semibold text-slate-800 dark:text-slate-200">Redis Cache</h4>
                         </div>
-                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
                             <div className="space-y-2">
                                 <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
                                     Redis Location
                                 </label>
                                 <select
-                                    value={config.redis_location || 'localhost'}
+                                    value={config.redis_location || 'docker'}
                                     onChange={(e) => handleInputChange('redis_location', e.target.value)}
                                     className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
                                 >
-                                    <option value="localhost">Localhost</option>
                                     <option value="docker">Docker</option>
                                     <option value="external">External Server</option>
                                 </select>
@@ -738,6 +782,19 @@ export default function ModuleConfigPage() {
                                     onChange={(e) => handleInputChange('redis_port', parseInt(e.target.value) || 6379)}
                                     onBlur={(e) => handleInputChange('redis_port', parseInt(e.target.value) || 6379)}
                                     placeholder="6379"
+                                    className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                    Redis Username (Optional)
+                                </label>
+                                <input
+                                    type="text"
+                                    value={config.redis_username || ''}
+                                    onChange={(e) => handleInputChange('redis_username', e.target.value)}
+                                    onBlur={(e) => handleInputChange('redis_username', e.target.value)}
+                                    placeholder="Leave empty if none"
                                     className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
                                 />
                             </div>
@@ -793,11 +850,10 @@ export default function ModuleConfigPage() {
                                     Celery Location
                                 </label>
                                 <select
-                                    value={config.celery_location || 'localhost'}
+                                    value={config.celery_location || 'docker'}
                                     onChange={(e) => handleInputChange('celery_location', e.target.value)}
                                     className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
                                 >
-                                    <option value="localhost">Localhost (Manual)</option>
                                     <option value="docker">Docker Container</option>
                                     <option value="external">External Server</option>
                                 </select>
@@ -1307,6 +1363,349 @@ export default function ModuleConfigPage() {
                             <strong>Note:</strong> After changing these settings, restart the server for the new model configuration to take effect.
                         </p>
                     </div>
+                </div>
+            </section>
+
+            {/* --- SECTION 7c: EMAIL CONFIGURATION --- */}
+            <section className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 shadow-sm">
+                <div className="flex items-start gap-4 mb-6">
+                    <div className="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 text-teal-500">
+                        <Mail size={24} />
+                    </div>
+                    <div>
+                        <h3 className="font-bold text-slate-800 dark:text-slate-200 text-lg">Email Configuration</h3>
+                        <p className="text-sm text-slate-500 dark:text-slate-400">
+                            Configure the provider used to send transactional emails.
+                        </p>
+                    </div>
+                </div>
+
+                <div className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div className="space-y-2">
+                            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Provider</label>
+                            <select
+                                value={config.email_provider || 'smtp'}
+                                onChange={(e) => setConfig({ ...config, email_provider: e.target.value as Modules['email_provider'] })}
+                                className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                            >
+                                <option value="smtp">SMTP</option>
+                                <option value="sendgrid">SendGrid</option>
+                                <option value="ses">AWS SES</option>
+                            </select>
+                        </div>
+                        <div className="space-y-2">
+                            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                From Address <span className="text-slate-400 font-normal">(optional)</span>
+                            </label>
+                            <input
+                                type="email"
+                                value={config.email_from_address || ''}
+                                onChange={(e) => handleInputChange('email_from_address', e.target.value)}
+                                onBlur={(e) => handleInputChange('email_from_address', e.target.value)}
+                                placeholder="no-reply@example.com"
+                                className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                From Name <span className="text-slate-400 font-normal">(optional)</span>
+                            </label>
+                            <input
+                                type="text"
+                                value={config.email_from_name || ''}
+                                onChange={(e) => handleInputChange('email_from_name', e.target.value)}
+                                onBlur={(e) => handleInputChange('email_from_name', e.target.value)}
+                                placeholder={config.app_name || 'Your app name'}
+                                className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                            />
+                        </div>
+                    </div>
+
+                    {config.email_provider === 'smtp' && (
+                        <div className="border border-slate-200 dark:border-slate-700 rounded-xl p-4 space-y-4">
+                            <div className="flex items-center gap-2 mb-2">
+                                <Key className="text-teal-500" size={18} />
+                                <h5 className="font-semibold text-slate-800 dark:text-slate-200 text-sm">SMTP Credentials</h5>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Host</label>
+                                    <input
+                                        type="text"
+                                        value={config.smtp_host || ''}
+                                        onChange={(e) => handleInputChange('smtp_host', e.target.value)}
+                                        onBlur={(e) => handleInputChange('smtp_host', e.target.value)}
+                                        placeholder="smtp.gmail.com"
+                                        className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Port</label>
+                                    <input
+                                        type="number"
+                                        value={config.smtp_port || 587}
+                                        onChange={(e) => handleInputChange('smtp_port', parseInt(e.target.value) || 587)}
+                                        onBlur={(e) => handleInputChange('smtp_port', parseInt(e.target.value) || 587)}
+                                        placeholder="587"
+                                        className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Username</label>
+                                    <input
+                                        type="text"
+                                        value={config.smtp_username || ''}
+                                        onChange={(e) => handleInputChange('smtp_username', e.target.value)}
+                                        onBlur={(e) => handleInputChange('smtp_username', e.target.value)}
+                                        placeholder="your@email.com"
+                                        className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Password</label>
+                                    <input
+                                        type="password"
+                                        value={config.smtp_password || ''}
+                                        onChange={(e) => handleInputChange('smtp_password', e.target.value)}
+                                        onBlur={(e) => handleInputChange('smtp_password', e.target.value)}
+                                        placeholder="App password or SMTP password"
+                                        className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                    />
+                                </div>
+                                <div className="space-y-2 md:col-span-2">
+                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Use TLS</label>
+                                    <div className="flex items-center h-[42px]">
+                                        <button
+                                            onClick={() => handleToggle('smtp_use_tls')}
+                                            disabled={mutation.isPending}
+                                            className={`
+                                                relative inline-flex h-7 w-12 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2
+                                                ${mutation.isPending ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
+                                                ${config.smtp_use_tls ? 'bg-teal-500' : 'bg-slate-300 dark:bg-slate-600'}
+                                            `}
+                                        >
+                                            <span
+                                                className={`
+                                                    inline-block h-5 w-5 transform rounded-full bg-white transition-transform
+                                                    ${config.smtp_use_tls ? 'translate-x-6' : 'translate-x-1'}
+                                                `}
+                                            />
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {config.email_provider === 'sendgrid' && (
+                        <div className="border border-slate-200 dark:border-slate-700 rounded-xl p-4 space-y-4">
+                            <div className="flex items-center gap-2 mb-2">
+                                <Key className="text-teal-500" size={18} />
+                                <h5 className="font-semibold text-slate-800 dark:text-slate-200 text-sm">SendGrid Credentials</h5>
+                            </div>
+                            <div className="space-y-2">
+                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">API Key</label>
+                                <input
+                                    type="password"
+                                    value={config.sendgrid_api_key || ''}
+                                    onChange={(e) => handleInputChange('sendgrid_api_key', e.target.value)}
+                                    onBlur={(e) => handleInputChange('sendgrid_api_key', e.target.value)}
+                                    placeholder="SG.xxxxxxxx"
+                                    className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                />
+                            </div>
+                        </div>
+                    )}
+
+                    {config.email_provider === 'ses' && (
+                        <div className="border border-slate-200 dark:border-slate-700 rounded-xl p-4 space-y-4">
+                            <div className="flex items-center gap-2 mb-2">
+                                <Key className="text-teal-500" size={18} />
+                                <h5 className="font-semibold text-slate-800 dark:text-slate-200 text-sm">AWS SES Credentials</h5>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div className="space-y-2">
+                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Access Key</label>
+                                    <input
+                                        type="password"
+                                        value={config.ses_access_key || ''}
+                                        onChange={(e) => handleInputChange('ses_access_key', e.target.value)}
+                                        onBlur={(e) => handleInputChange('ses_access_key', e.target.value)}
+                                        placeholder="Your SES access key"
+                                        className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Secret Key</label>
+                                    <input
+                                        type="password"
+                                        value={config.ses_secret_key || ''}
+                                        onChange={(e) => handleInputChange('ses_secret_key', e.target.value)}
+                                        onBlur={(e) => handleInputChange('ses_secret_key', e.target.value)}
+                                        placeholder="Your SES secret key"
+                                        className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Region</label>
+                                    <input
+                                        type="text"
+                                        value={config.ses_region || ''}
+                                        onChange={(e) => handleInputChange('ses_region', e.target.value)}
+                                        onBlur={(e) => handleInputChange('ses_region', e.target.value)}
+                                        placeholder="us-east-1"
+                                        className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            </section>
+
+            {/* --- SECTION 7d: OTP / SMS CONFIGURATION --- */}
+            <section className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 shadow-sm">
+                <div className="flex items-start gap-4 mb-6">
+                    <div className="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 text-emerald-500">
+                        <Smartphone size={24} />
+                    </div>
+                    <div>
+                        <h3 className="font-bold text-slate-800 dark:text-slate-200 text-lg">OTP / SMS Configuration</h3>
+                        <p className="text-sm text-slate-500 dark:text-slate-400">
+                            Configure the provider used to send OTP verification codes.
+                        </p>
+                    </div>
+                </div>
+
+                <div className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div className="space-y-2">
+                            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Provider</label>
+                            <select
+                                value={config.otp_provider || 'twilio'}
+                                onChange={(e) => setConfig({ ...config, otp_provider: e.target.value as Modules['otp_provider'] })}
+                                className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                            >
+                                <option value="twilio">Twilio</option>
+                                <option value="msg91">MSG91</option>
+                            </select>
+                        </div>
+                        <div className="space-y-2">
+                            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Default Country Code</label>
+                            <input
+                                type="text"
+                                value={config.default_country_code || '+91'}
+                                onChange={(e) => handleInputChange('default_country_code', e.target.value)}
+                                onBlur={(e) => handleInputChange('default_country_code', e.target.value)}
+                                placeholder="+91"
+                                className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">OTP Expiration (seconds)</label>
+                            <input
+                                type="number"
+                                value={config.otp_expiration_seconds || 300}
+                                onChange={(e) => handleInputChange('otp_expiration_seconds', parseInt(e.target.value) || 300)}
+                                onBlur={(e) => handleInputChange('otp_expiration_seconds', parseInt(e.target.value) || 300)}
+                                placeholder="300"
+                                className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                            />
+                        </div>
+                    </div>
+
+                    {config.otp_provider === 'twilio' && (
+                        <div className="border border-slate-200 dark:border-slate-700 rounded-xl p-4 space-y-4">
+                            <div className="flex items-center gap-2 mb-2">
+                                <Key className="text-emerald-500" size={18} />
+                                <h5 className="font-semibold text-slate-800 dark:text-slate-200 text-sm">Twilio Credentials</h5>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div className="space-y-2">
+                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Account SID</label>
+                                    <input
+                                        type="password"
+                                        value={config.twilio_account_sid || ''}
+                                        onChange={(e) => handleInputChange('twilio_account_sid', e.target.value)}
+                                        onBlur={(e) => handleInputChange('twilio_account_sid', e.target.value)}
+                                        placeholder="ACxxxxxxxx"
+                                        className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Auth Token</label>
+                                    <input
+                                        type="password"
+                                        value={config.twilio_auth_token || ''}
+                                        onChange={(e) => handleInputChange('twilio_auth_token', e.target.value)}
+                                        onBlur={(e) => handleInputChange('twilio_auth_token', e.target.value)}
+                                        placeholder="Your Twilio auth token"
+                                        className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Phone Number</label>
+                                    <input
+                                        type="text"
+                                        value={config.twilio_phone_number || ''}
+                                        onChange={(e) => handleInputChange('twilio_phone_number', e.target.value)}
+                                        onBlur={(e) => handleInputChange('twilio_phone_number', e.target.value)}
+                                        placeholder="+15551234567"
+                                        className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {config.otp_provider === 'msg91' && (
+                        <div className="border border-slate-200 dark:border-slate-700 rounded-xl p-4 space-y-4">
+                            <div className="flex items-center gap-2 mb-2">
+                                <Key className="text-emerald-500" size={18} />
+                                <h5 className="font-semibold text-slate-800 dark:text-slate-200 text-sm">MSG91 Credentials</h5>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div className="space-y-2">
+                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Auth Key</label>
+                                    <input
+                                        type="password"
+                                        value={config.msg91_auth_key || ''}
+                                        onChange={(e) => handleInputChange('msg91_auth_key', e.target.value)}
+                                        onBlur={(e) => handleInputChange('msg91_auth_key', e.target.value)}
+                                        placeholder="Your MSG91 auth key"
+                                        className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                        Template ID <span className="text-slate-400 font-normal">(optional)</span>
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={config.msg91_template_id || ''}
+                                        onChange={(e) => handleInputChange('msg91_template_id', e.target.value)}
+                                        onBlur={(e) => handleInputChange('msg91_template_id', e.target.value)}
+                                        placeholder="Your MSG91 OTP template ID"
+                                        className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                        Sender ID <span className="text-slate-400 font-normal">(optional)</span>
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={config.msg91_sender_id || ''}
+                                        onChange={(e) => handleInputChange('msg91_sender_id', e.target.value)}
+                                        onBlur={(e) => handleInputChange('msg91_sender_id', e.target.value)}
+                                        placeholder="Your MSG91 sender ID"
+                                        className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    )}
                 </div>
             </section>
 
