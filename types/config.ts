@@ -80,4 +80,9 @@ export interface Modules {
     msg91_auth_key?: string | null
     msg91_template_id?: string | null
     msg91_sender_id?: string | null
+    firebase_enabled: boolean
+    firebase_service_account_json?: string | null
+    firebase_database_url?: string | null
+    firebase_project_id?: string | null
+    google_maps_api_key?: string | null
 }

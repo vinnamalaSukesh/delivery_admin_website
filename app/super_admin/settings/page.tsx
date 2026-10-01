@@ -2,7 +2,7 @@
 
 import api from '@/components/request';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import {  ShoppingBag, CalendarCheck, Loader2, AlertCircle, Palette, Check, CreditCard, Mail, Phone, MessageCircle, Globe, Clock, Youtube, Instagram, Facebook, Settings2, DollarSign, MapPin, Twitter, Truck, ShoppingBasket, Pill, UploadCloud, Server, Database, HardDrive, Cloud, Key, FolderOpen, Bot, Smartphone, Languages } from 'lucide-react';
+import {  ShoppingBag, CalendarCheck, Loader2, AlertCircle, Palette, Check, CreditCard, Mail, Phone, MessageCircle, Globe, Clock, Youtube, Instagram, Facebook, Settings2, DollarSign, MapPin, Twitter, Truck, ShoppingBasket, Pill, UploadCloud, Server, Database, HardDrive, Cloud, Key, FolderOpen, Bot, Smartphone, Languages, Flame } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useConfigStore } from '../../../store/config';
 import { Modules } from '@/types/config';
@@ -1706,6 +1706,125 @@ export default function ModuleConfigPage() {
                             </div>
                         </div>
                     )}
+                </div>
+            </section>
+
+            {/* --- SECTION 7e: FIREBASE (DELIVERY OFFERS & LIVE TRACKING) --- */}
+            <section className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 shadow-sm">
+                <div className="flex items-start gap-4 mb-6">
+                    <div className="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 text-amber-500">
+                        <Flame size={24} />
+                    </div>
+                    <div>
+                        <h3 className="font-bold text-slate-800 dark:text-slate-200 text-lg">Firebase (Delivery Offers & Live Tracking)</h3>
+                        <p className="text-sm text-slate-500 dark:text-slate-400">
+                            Powers real-time delivery-partner offer notifications and live order tracking via Firebase Realtime Database.
+                        </p>
+                    </div>
+                </div>
+
+                <div className="space-y-6">
+                    <div className="flex items-center justify-between border border-slate-200 dark:border-slate-700 rounded-xl p-4">
+                        <div>
+                            <p className="text-sm font-medium text-slate-800 dark:text-slate-200">Enable Firebase</p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                                Turns on delivery-partner offer push + live tracking. Leave off until the fields below are filled in, otherwise offers will silently fail to send.
+                            </p>
+                        </div>
+                        <button
+                            onClick={() => handleToggle('firebase_enabled')}
+                            disabled={mutation.isPending}
+                            className={`
+                                relative inline-flex h-7 w-12 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 shrink-0
+                                ${mutation.isPending ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
+                                ${config.firebase_enabled ? 'bg-amber-500' : 'bg-slate-300 dark:bg-slate-600'}
+                            `}
+                        >
+                            <span
+                                className={`
+                                    inline-block h-5 w-5 transform rounded-full bg-white transition-transform
+                                    ${config.firebase_enabled ? 'translate-x-6' : 'translate-x-1'}
+                                `}
+                            />
+                        </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Realtime Database URL</label>
+                            <input
+                                type="url"
+                                value={config.firebase_database_url || ''}
+                                onChange={(e) => handleInputChange('firebase_database_url', e.target.value)}
+                                onBlur={(e) => handleInputChange('firebase_database_url', e.target.value)}
+                                placeholder="https://<project>-default-rtdb.<region>.firebasedatabase.app/"
+                                className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                            />
+                            <p className="text-xs text-slate-400">
+                                console.firebase.google.com → your project → Build → Realtime Database → Create database. The URL is shown at the top of that page once it&apos;s created.
+                            </p>
+                        </div>
+                        <div className="space-y-2">
+                            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                Project ID <span className="text-slate-400 font-normal">(optional)</span>
+                            </label>
+                            <input
+                                type="text"
+                                value={config.firebase_project_id || ''}
+                                onChange={(e) => handleInputChange('firebase_project_id', e.target.value)}
+                                onBlur={(e) => handleInputChange('firebase_project_id', e.target.value)}
+                                placeholder="my-firebase-project"
+                                className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                            />
+                            <p className="text-xs text-slate-400">
+                                ⚙️ Project settings → General tab → &quot;Project ID&quot;.
+                            </p>
+                        </div>
+                        <div className="space-y-2 md:col-span-2">
+                            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Service Account JSON</label>
+                            <textarea
+                                value={config.firebase_service_account_json || ''}
+                                onChange={(e) => handleInputChange('firebase_service_account_json', e.target.value)}
+                                onBlur={(e) => handleInputChange('firebase_service_account_json', e.target.value)}
+                                rows={6}
+                                placeholder={'{\n  "type": "service_account",\n  "project_id": "...",\n  "private_key": "...",\n  ...\n}'}
+                                className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none font-mono text-xs resize-y"
+                            />
+                            <p className="text-xs text-slate-400">
+                                ⚙️ Project settings → Service accounts tab → &quot;Generate new private key&quot;. Paste the entire contents of the downloaded .json file here.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* --- SECTION 7f: GOOGLE MAPS (OFFER MAP & ROUTE/ETA) --- */}
+            <section className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 shadow-sm">
+                <div className="flex items-start gap-4 mb-6">
+                    <div className="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 text-red-500">
+                        <MapPin size={24} />
+                    </div>
+                    <div>
+                        <h3 className="font-bold text-slate-800 dark:text-slate-200 text-lg">Google Maps (Offer Map &amp; Route/ETA)</h3>
+                        <p className="text-sm text-slate-500 dark:text-slate-400">
+                            Powers the map, route line, and ETA shown to delivery partners when an order is offered to them.
+                        </p>
+                    </div>
+                </div>
+
+                <div className="space-y-2">
+                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">API Key</label>
+                    <input
+                        type="password"
+                        value={config.google_maps_api_key || ''}
+                        onChange={(e) => handleInputChange('google_maps_api_key', e.target.value)}
+                        onBlur={(e) => handleInputChange('google_maps_api_key', e.target.value)}
+                        placeholder="AIza..."
+                        className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-50 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all outline-none"
+                    />
+                    <p className="text-xs text-slate-400">
+                        Get one free, no credit card required, at developers.google.com/maps/demo-key. Upgrade to a production key later by pasting a new value here - no code changes needed.
+                    </p>
                 </div>
             </section>
 
