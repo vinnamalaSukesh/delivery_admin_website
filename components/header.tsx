@@ -53,7 +53,7 @@ export default function Header() {
 
             <button 
               onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} 
-              className="p-2 rounded-full transition-all duration-300 focus:outline-none hover:bg-gray-300 text-gray-700dark:hover:bg-gray-700 dark:text-yellow-400"
+              className="p-2 rounded-full transition-all duration-300 focus:outline-none hover:bg-gray-300 text-gray-700 dark:hover:bg-gray-700 dark:text-yellow-400"
               aria-label="Toggle Theme"
             >
               {theme === 'light' ? (
@@ -228,22 +228,18 @@ export const LandingPageHeader = () => {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-4">
-            <button className="hidden lg:flex items-center gap-2 px-4 py-2 rounded-xl text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-100 dark:hover:bg-slate-800 transition-all active:scale-95">
-              <Smartphone size={16} className="text-brand-600" />
-              <span>App</span>
-            </button>
-
-            <button className="hidden md:flex items-center gap-2 px-4 py-2 rounded-xl text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-100 dark:hover:bg-slate-800 transition-all active:scale-95">
-              <UserPlus size={16} className="text-brand-600" />
-              <span>Partner</span>
-            </button>
+            <div className="hidden items-center gap-1 lg:flex">
+              {[['#features', 'Features'], ['#roles', 'Roles'], ['#how', 'Onboarding'], ['#faq', 'FAQ']].map(([href, label]) => (
+                <a key={href} href={href} className="rounded-full px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-brand-50 hover:text-brand-700 dark:text-slate-300 dark:hover:bg-slate-800">{label}</a>
+              ))}
+            </div>
 
             {/* Vertical Divider */}
             <div className="hidden sm:block h-6 w-[1px] bg-slate-200 dark:bg-slate-800 mx-2" />
 
             <button 
               onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} 
-              className="p-2 rounded-full transition-all duration-300 focus:outline-none hover:bg-gray-300 text-gray-700dark:hover:bg-gray-700 dark:text-yellow-400"
+              className="p-2 rounded-full transition-all duration-300 focus:outline-none hover:bg-gray-300 text-gray-700 dark:hover:bg-gray-700 dark:text-yellow-400"
               aria-label="Toggle Theme"
             >
               {theme === 'light' ? (

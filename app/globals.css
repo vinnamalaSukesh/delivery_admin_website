@@ -150,3 +150,30 @@
     @apply bg-background text-foreground;
   }
 }
+
+
+/* ---------- Landing ---------- */
+html { scroll-behavior: smooth; }
+@theme {
+  --color-brand2-50: #fffbeb; --color-brand2-100: #fef3c7; --color-brand2-200: #fde68a; --color-brand2-300: #fcd34d;
+  --color-brand2-400: #fbbf24; --color-brand2-500: #f59e0b; --color-brand2-600: #d97706; --color-brand2-700: #b45309;
+  --color-brand2-800: #92400e; --color-brand2-900: #78350f; --color-brand2-950: #451a03;
+}
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); transition-delay: var(--reveal-delay, 0ms); }
+.reveal.is-visible { opacity: 1; transform: none; }
+@keyframes grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes slide-in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+.bar { transform-origin: bottom; animation: grow-y .9s cubic-bezier(.2,.7,.2,1) both; }
+.line-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.6s ease-out .3s forwards; }
+.slide-in { animation: slide-in .6s ease-out both; }
+.bg-grid {
+  background-image: linear-gradient(to right, color-mix(in oklab, var(--color-brand-500) 10%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in oklab, var(--color-brand-500) 10%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px; mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+}
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .bar, .line-draw, .slide-in { animation: none; stroke-dashoffset: 0; }
+  html { scroll-behavior: auto; }
+}

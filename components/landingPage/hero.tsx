@@ -1,102 +1,87 @@
 import { LandingPageHeader } from '../header';
-import { BarChart3, Zap  } from 'lucide-react';
+import { Zap, CheckCircle2, Bell, ArrowRight } from 'lucide-react';
 import RegisterButton from './registerButton';
-import LiveTracker from '@/lib/liveTracker';
 import BackendWakeupBanner from '../backend-wakeup-banner';
+import DashboardMock from './dashboardMock';
 
 export const AdminHero = () => {
   return (
-    <div className="relative w-full bg-slate-50 dark:bg-slate-950 overflow-hidden pt-12 md:pt-20 pb-20 md:pb-32 transition-colors duration-500">
+    <section className="relative w-full overflow-hidden bg-gradient-to-br from-brand-100 via-brand-50 to-brand2-100 px-4 pb-16 pt-24 dark:from-brand-950 dark:via-slate-950 dark:to-brand-950 md:pb-28 md:pt-36">
       <LandingPageHeader />
+      <div className="pointer-events-none absolute inset-0">
+        <div className="absolute -top-32 start-1/3 h-[480px] w-[640px] rounded-full bg-brand-300/40 blur-3xl dark:bg-brand-700/20" />
+        <div className="bg-grid absolute inset-0" />
+      </div>
       <BackendWakeupBanner />
-      <div className="w-[90%] lg:w-[85%] mb-5 mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-        
-        <div className="relative z-10">
-          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-brand-600 dark:bg-brand-500 border border-brand-100 dark:border-brand-500 text-brand-700 dark:text-brand-400 text-xs font-bold uppercase tracking-widest mb-6">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-500"></span>
-            </span>
-            <span>Partner Network is Live</span>
-          </div>
 
-          <h1 className="text-4xl md:text-6xl font-black text-slate-900 dark:text-white leading-tight mb-6">
-            Scale your business <br />
-            <span className="text-brand-600 dark:text-brand-500 underline decoration-brand-500 underline-offset-8">
-              with Us.
+      <div className="relative mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1fr_1.15fr]">
+        <div className="text-center lg:text-start">
+          <span className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white/70 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-brand-700 backdrop-blur dark:border-brand-800 dark:bg-slate-900/60 dark:text-brand-300 md:text-xs">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-500 opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-brand-500" />
+            </span>
+            Partner network is live
+          </span>
+
+          <h1 className="mt-5 text-4xl font-black leading-[1.05] tracking-tight text-slate-900 dark:text-white sm:text-5xl md:mt-7 md:text-6xl xl:text-6xl">
+            Run your restaurant
+            <br />
+            <span className="bg-gradient-to-r from-brand-500 via-brand-600 to-brand-800 bg-clip-text text-transparent dark:from-brand-300 dark:to-brand-500">
+              from one dashboard.
             </span>
           </h1>
-          
-          <p className="text-slate-600 dark:text-slate-400 text-lg md:text-xl mb-10 max-w-lg leading-relaxed">
-            Register your restaurant and engage with a wide range of customers through our unified Food Orders, Take Away, Table Booking.
+
+          <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-slate-600 dark:text-slate-400 md:mt-6 md:text-xl lg:mx-0">
+            Accept delivery orders, take-away and table bookings. Manage menus, offers and payouts in real time, with tools built for owners, managers and admins.
           </p>
 
-          <div className="flex flex-col sm:flex-row gap-4">
-            <RegisterButton/>
-            <button className="px-8 py-4 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold rounded-2xl transition-all border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700">
-              Partnership Models
-            </button>
+          <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start md:mt-9">
+            <RegisterButton />
+            <a href="#features" className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-7 py-3.5 font-bold text-slate-900 transition hover:border-brand-300 hover:bg-brand-50 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700 md:py-4">
+              See what you get <ArrowRight size={16} />
+            </a>
           </div>
 
-          {/* Stats Divider */}
-          <div className="mt-12 pt-12 border-t border-slate-200 dark:border-slate-800 grid grid-cols-3 gap-6">
-            <div>
-              <p className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white">0%</p>
-              <p className="text-[10px] md:text-xs text-slate-500 uppercase tracking-wider font-bold">Setup Fees</p>
-            </div>
-            <div>
-              <p className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white">24h</p>
-              <p className="text-[10px] md:text-xs text-slate-500 uppercase tracking-wider font-bold">Onboarding</p>
-            </div>
-            <div>
-              <p className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white">1M+</p>
-              <p className="text-[10px] md:text-xs text-slate-500 uppercase tracking-wider font-bold">Active Users</p>
-            </div>
-          </div>
+          <dl className="mx-auto mt-8 grid max-w-md grid-cols-3 gap-4 border-t border-slate-200 pt-6 dark:border-slate-800 md:mt-12 md:pt-8 lg:mx-0">
+            {[['0%', 'Setup fees'], ['24h', 'Onboarding'], ['1M+', 'Active users']].map(([v, l]) => (
+              <div key={l}>
+                <dt className="text-2xl font-black text-slate-900 dark:text-white md:text-3xl">{v}</dt>
+                <dd className="text-[10px] font-bold uppercase tracking-wider text-slate-500 md:text-xs">{l}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
 
-        <div className="relative lg:ml-10">
-          <div className="relative z-10 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[2.5rem] p-3 md:p-5 shadow-2xl">
-             
-             <div className="flex items-center justify-between mb-4 px-2">
-                <div className="flex space-x-2">
-                  <div className="w-3 h-3 rounded-full bg-red-400/40"></div>
-                  <div className="w-3 h-3 rounded-full bg-yellow-400/40"></div>
-                  <div className="w-3 h-3 rounded-full bg-green-400/40"></div>
-                </div>
-                <div className="px-4 py-1 bg-slate-100 dark:bg-slate-800 rounded-full text-[10px] text-slate-400 font-medium">
-                  sattvic.com/admin/dashboard
-                </div>
-             </div>
-
-             <div className="bg-slate-50 dark:bg-slate-800 rounded-[1.5rem] aspect-video w-full flex items-center justify-center overflow-hidden border border-slate-100 dark:border-slate-700 relative group">
-               <img 
-                src="/dashboard.jpg" 
-                alt="Admin Dashboard Preview" 
-                className="w-full h-full object-cover opacity-60 dark:opacity-40 grayscale group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-700"
-               />
-               
-               <div className="absolute inset-0 flex items-center justify-center group-hover:opacity-0 transition-opacity duration-500">
-                  <div className="p-5 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md rounded-full shadow-xl">
-                    <BarChart3 className="w-10 h-10 text-brand-600" />
-                  </div>
-               </div>
-             </div>
+        {/* dashboard preview */}
+        <div className="relative mx-auto w-full max-w-2xl lg:max-w-none">
+          <div className="absolute -inset-4 rounded-[2.5rem] bg-gradient-to-br from-brand-400/40 to-brand2-300/40 blur-2xl" />
+          <div className="relative rounded-3xl border border-white/60 bg-white/70 p-2 shadow-2xl shadow-brand-900/20 backdrop-blur dark:border-slate-700 dark:bg-slate-900/70 md:rounded-[2rem] md:p-3 lg:[transform:perspective(1600px)_rotateY(-6deg)_rotateX(2deg)] rtl:lg:[transform:perspective(1600px)_rotateY(6deg)_rotateX(2deg)]">
+            <div className="mb-2 flex items-center gap-2 px-2">
+              <span className="h-2.5 w-2.5 rounded-full bg-red-400/60" />
+              <span className="h-2.5 w-2.5 rounded-full bg-yellow-400/60" />
+              <span className="h-2.5 w-2.5 rounded-full bg-green-400/60" />
+              <span className="mx-auto rounded-full bg-slate-100 px-4 py-0.5 text-[10px] font-medium text-slate-400 dark:bg-slate-800">yourbrand.com/seller/dashboard</span>
+            </div>
+            <DashboardMock />
           </div>
-          
-          <div className="absolute -bottom-4 -left-4 md:-bottom-6 md:-left-6 bg-brand-600 p-4 md:p-5 rounded-2xl shadow-2xl z-20 flex items-center space-x-3 animate-float">
-            <div className="bg-white/20 p-2 rounded-lg">
-                <Zap className="text-white fill-white w-5 h-5" />
-            </div>
-            <div className="flex flex-col">
-                <span className="text-white font-black text-sm">Instant Sync</span>
-                <span className="text-brand-100 text-[10px] font-bold uppercase tracking-widest">Real-time Payouts</span>
-            </div>
+
+          <div className="animate-float absolute -bottom-5 start-2 z-20 flex items-center gap-3 rounded-2xl bg-brand-600 p-3 shadow-2xl md:-start-6 md:p-4">
+            <span className="rounded-lg bg-white/20 p-2"><Zap className="h-5 w-5 fill-white text-white" /></span>
+            <span className="flex flex-col">
+              <span className="text-sm font-black text-white">Instant sync</span>
+              <span className="text-[10px] font-bold uppercase tracking-widest text-brand-100">Real-time payouts</span>
+            </span>
+          </div>
+          <div className="animate-float absolute -top-4 end-2 z-20 hidden items-center gap-3 rounded-2xl bg-white p-3 shadow-2xl ring-1 ring-black/5 dark:bg-slate-900 dark:ring-white/10 sm:flex md:-end-4" style={{ animationDelay: '1s' }}>
+            <span className="rounded-lg bg-brand2-100 p-2 text-brand2-700"><Bell className="h-5 w-5" /></span>
+            <span className="flex flex-col">
+              <span className="text-sm font-black text-slate-900 dark:text-white">New order #4822</span>
+              <span className="flex items-center gap-1 text-[11px] font-semibold text-emerald-600"><CheckCircle2 size={11} /> Auto-accepted</span>
+            </span>
           </div>
         </div>
-
       </div>
-      {/* <LiveTracker/> */}
-    </div>
+    </section>
   );
 };
