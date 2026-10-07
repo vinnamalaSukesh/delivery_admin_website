@@ -7,7 +7,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faHistory, faFilter } from '@fortawesome/free-solid-svg-icons'
 import { AuditLogEntry } from '@/types/auditLog'
 
-const ENTITY_TYPES = ['restaurant', 'region', 'user', 'config', 'restaurant_order', 'table_reservation', 'menu_category']
+const ENTITY_TYPES = ['restaurant', 'region', 'user', 'config', 'order', 'restaurant_order', 'table_reservation', 'menu_category']
 const PAGE_SIZE = 25
 
 function Page() {
