@@ -2,6 +2,7 @@ export interface Region {
   id?: string
   name: string
   code: string
+  description?: string
   pincodes: string[]
   admins: string[]
   is_active: boolean

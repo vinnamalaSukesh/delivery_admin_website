@@ -51,7 +51,7 @@ export default function RegionsPage() {
   const [dragEnd, setDragEnd] = useState<[number, number] | null>(null);
   const [selectionMode, setSelectionMode] = useState<'add' | 'remove'>('add');
   const mapRef = useRef<L.Map | null>(null);
-  const [formData, setFormData] = useState({ name: '', code: '', admins: [] as string[], is_active: true });
+  const [formData, setFormData] = useState({ name: '', code: '', description: '', admins: [] as string[], is_active: true });
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [mapZoom, setMapZoom] = useState(9);
   const [mapCenterLat, setMapCenterLat] = useState(13);
@@ -269,6 +269,7 @@ export default function RegionsPage() {
       setFormData({
         name: regionData.name,
         code: regionData.code,
+        description: regionData.description || '',
         admins: regionData.admins || [],
         is_active: regionData.is_active
       });
@@ -277,7 +278,7 @@ export default function RegionsPage() {
     } else {
       // It's a BLUE region (New) - check for neighboring regions
       setEditingRegion(null);
-      setFormData({ name: '', code: '', admins: [], is_active: true });
+      setFormData({ name: '', code: '', description: '', admins: [], is_active: true });
       
       // Find neighboring regions for temp/draft hexes
       const neighbors = findNeighboringRegions(false); // Don't exclude source regions for temp hexes
@@ -931,6 +932,14 @@ export default function RegionsPage() {
                     icon={faCode} 
                     value={formData.code} 
                     onChange={(e) => setFormData({...formData, code: e.target.value})}
+                  />
+
+                  <FormInput 
+                    label="Areas covered (shown to riders)" 
+                    name="description" 
+                    icon={faMapMarkedAlt} 
+                    value={formData.description} 
+                    onChange={(e) => setFormData({...formData, description: e.target.value})}
                   />
 
                   <div>
