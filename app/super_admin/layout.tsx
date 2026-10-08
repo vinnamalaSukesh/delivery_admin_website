@@ -3,7 +3,7 @@
 import React, { useEffect, useRef } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBell, faSearch, faTag } from '@fortawesome/free-solid-svg-icons';
-import { faChartLine, faMapMarkedAlt, faUserShield, faStore, faClipboardCheck, faUtensils, faLeaf, faMoneyBillWave, faCogs, faHistory } from '@fortawesome/free-solid-svg-icons';
+import { faBiking, faChartLine, faMapMarkedAlt, faUserShield, faStore, faClipboardCheck, faUtensils, faLeaf, faMoneyBillWave, faCogs, faHistory } from '@fortawesome/free-solid-svg-icons';
 import { Sidebar } from '@/components/sideBar';
 import api from '@/components/request';
 import { toast } from 'sonner';
@@ -35,6 +35,7 @@ const sidebarGroups = [
     items: [
       { name: "All Restaurants", href: "/super_admin/restaurants", icon: faStore },
       { name: "Onboarding Requests", href: "/super_admin/onboarding", icon: faClipboardCheck },
+      { name: "Delivery Partners", href: "/super_admin/delivery-partners", icon: faBiking },
     ]
   },
   {
