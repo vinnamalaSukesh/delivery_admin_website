@@ -70,6 +70,13 @@ function Page() {
     tables_for_booking: [], // No table booking for this one
 
     commission_rate: 12,
+    account_holder_name: '',
+    account_number: '',
+    bank_name: '',
+    branch_name: '',
+    ifsc_code: '',
+    account_type: '',
+    upi_id: '',
     verified: true,
   });
 
