@@ -13,6 +13,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter } from 'next/navigation';
 import { RestaurantDetail, RestaurantForm } from '@/types/restaurant';
 import api from '@/components/request';
+import { toast } from 'sonner';
 
 const STEPS = [ 'Basic Info', 'Location & Hours', 'Additional Details', 'Gallery', 'Payments', 'Tables for Booking' ];
 
@@ -95,7 +96,12 @@ function Page({restaurant, setEdit}: {restaurant: RestaurantDetail, setEdit: Rea
       const response = await api.put(`/food/restaurant/${restaurant.restaurant_id}`, payload);
       return response
     },
-    onSuccess: () => {
+    onSuccess: (response) => {
+      // Name, address/pin, GST and FSSAI changes wait for admin approval - the live values stay until then.
+      const pending: string[] = response?.data?.pending_approval_fields ?? [];
+      if (pending.length > 0) {
+        toast.info(`Saved. These changes need admin approval before they go live: ${pending.join(', ').replace(/_/g, ' ')}`);
+      }
       setEdit(false);
       queryClient.invalidateQueries({ queryKey: ['adminRestaurant', restaurant.restaurant_id] })
     },
